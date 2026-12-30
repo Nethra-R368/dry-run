@@ -145,7 +145,7 @@ def tell(d: Draw, tag: str, fact: str, value, tricky: bool, lost: bool = False, 
 def _aside(d: Draw, tag: str, fact: str, value) -> str:
     """A side remark that is true, but not the answer."""
     if fact == "people":
-        return d.pick(tag, (f"My daughter is only {d.between(tag + '/age', 2, 9)}.",
+        return d.pick(tag, (f"My daughter is only {d.between(tag + '/age', 6, 9)}.",  # never so small that she could be the baby
                             f"We have been calling for {d.between(tag + '/h', 2, 5)} hours.",
                             f"The {d.between(tag + '/n', 3, 9)} people next door got out yesterday."))
     if fact == "water" and value not in ("ankle",):

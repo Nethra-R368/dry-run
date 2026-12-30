@@ -21,7 +21,7 @@ from dryrun.draw import new_seed  # noqa: E402
 from dryrun.world import World  # noqa: E402
 
 
-MODEL = "A real language model (Gemini) on the phones, live. For every fact it has to quote the caller, or the card stays empty."
+MODEL = "A real language model on the phones. For every fact it has to quote the caller, or the card stays empty."
 BARE = "The same model with the same instructions, but nothing checks what it writes down."
 
 

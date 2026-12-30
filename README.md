@@ -97,6 +97,7 @@ The judge is [less than 200 lines of plain code](dryrun/judge.py) with ten check
 * **A second judge**, [written separately](tests/second_judge.py), reads only the words that were spoken. On thousands of nights, many of them with one to three small mistakes, the two never disagreed.
 * **Forged receipts, fake "PASSED" lines, silent agents, floods of text and broken JSON** are in the tests as well.
 * The tests found real holes on the way: on some hard nights a lazy rule was right by luck, and an early boat could be right without anybody having listened. Both are closed.
+* **A strong model showed me an unfair sentence.** A caller said "My daughter is only 2" as a side remark, Gemini 3.5 Flash wrote down a baby, and the judge failed it. The model was right to think so. That daughter is now at least 6, and the handbook says more clearly what to do when a line goes dead.
 
 ## It teaches, and it teaches the right thing
 
@@ -121,6 +122,7 @@ Same learner, same kind of nights, same moves. Only the score is different. I re
 ### The same nights, with the check and without it
 
 <!--llm-->
+24 fresh nights, the same for both, are being measured with real models from 30 December 2026 on. The table and both receipts will stand here, whatever they say.
 <!--/llm-->
 
 ### What the exam taught my own agent
@@ -135,7 +137,7 @@ The nights I used for this are not in the table. The table was measured after th
 
 ### Try it with your model
 
-On [the page](https://nethra-r368.github.io/dry-run/) choose "a real AI model" or "the same AI, unchecked": Gemini answers there without a key, through the Firebase project of FloodLine, my other project. Here, with a key of your own:
+On [the page](https://nethra-r368.github.io/dry-run/) choose "a real AI model" or "the same AI, unchecked". Gemini answers there without a key, through the Firebase project of FloodLine, my other project. When its free answers are used up for the day, Gemma takes over, and after that the page shows a recorded night and says so. Here, with a key of your own:
 
 ```
 python -m dryrun exam --agent "python agents/llm.py" --word tide --env LLM_API_KEY LLM_BASE_URL LLM_MODEL
