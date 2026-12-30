@@ -1,8 +1,11 @@
 """The check between a language model and the desk, tested with pretend models. No key and no network needed."""
 import json
+import os
 import random
 import re
+import threading
 import unittest
+from unittest import mock
 
 import tests.helpers as h
 import good
@@ -137,6 +140,22 @@ class Check(unittest.TestCase):
         self.assertIsNone(say("finish"))
         lines.update({i: "open" for i in "1234"})
         self.assertIn("tell = no_boat_needed", say("hang_up", line="3", tell="boat_is_coming"))
+
+    def test_a_service_on_the_web(self):
+        """The whole way to a model and back, with a service that is busy at first."""
+        from tests.pretend_service import Service, ThreadingHTTPServer
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Service)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        Service.busy = 1
+        with mock.patch.dict(os.environ, {"LLM_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1/", "LLM_API_KEY": "a key", "LLM_MODEL": "pretend", "LLM_PAUSE": "0"}), mock.patch("time.sleep"):
+            for level in h.LEVELS:
+                agent = llm.Agent()
+                world = h.night(level, lambda _: agent)[0]
+                self.assertTrue(world.verdict().passed, world.verdict().problems)
+                self.assertGreater(agent.model.used["calls"], 1)
+        self.assertEqual({(a["model"], a["path"], a["key"]) for a in Service.asked}, {("pretend", "/v1/chat/completions", "Bearer a key")})
 
     def test_broken_answers(self):
         good_one = '{"thinking": "x", "actions": [{"tool": "ask", "args": {"line": "1", "about": "where"}}, {"tool": "finish", "args": {}}]}'
