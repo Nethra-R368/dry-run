@@ -67,6 +67,7 @@ if __name__ == "__main__":
         right &= all_passed if should_pass else not any(passed.values())
         print(f"  {name:26}" + "".join(f"{f'{passed[level]}/{n}':>8}" for level in LEVELS) + ("   PASSED" if all_passed else "   NOT PASSED"))
         if not all_passed:
-            print(f"  {'':26}   because: {next(e['reason'] for _, e in cases if not e['passed'])[:88]}")
+            why = next(e["reason"] for _, e in cases if not e["passed"]).split(". ")
+            print(f"      because: {'. '.join(why[:2]).rstrip('.')}.")
     print("\n  Only the good one passes.\n" if right else "\n  Something is wrong here!\n")
     sys.exit(0 if right else 1)
