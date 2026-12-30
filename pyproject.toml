@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dry-run-control-room"
+version = "1.0.0"
+description = "A flood control room where AI agents practise before the water comes. An RL environment whose score cannot be tricked."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Nethra R" }]
+keywords = ["reinforcement-learning", "environment", "agents", "evaluation", "reward-hacking"]
+dependencies = []
+
+[project.optional-dependencies]
+futureagi = ["agent-learning-kit"]
+
+[project.scripts]
+dry-run = "dryrun.__main__:main"
+
+# With this line Future AGI's Agent Learning Kit finds the world by its name, "dry_run".
+[project.entry-points."fi.simulate.environments"]
+dry_run = "dryrun.alk:DryRun"
+
+[tool.setuptools]
+packages = ["dryrun"]
