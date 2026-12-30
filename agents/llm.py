@@ -87,6 +87,22 @@ In note, write every fact together with the words of the caller that prove it, c
 A caller may add remarks that do not answer the question (what the water was this morning, how many people live next door). A caller may also correct something later ("Wait..."): the last word counts."""
 
 
+def actions_in(answer: str) -> list[dict]:
+    """The actions in an answer, also when the JSON around them is broken or cut off."""
+    out, at, read = [], 0, json.JSONDecoder()
+    while (at := answer.find("{", at)) >= 0:
+        try:
+            found, end = read.raw_decode(answer, at)
+        except ValueError:
+            at += 1
+            continue
+        if isinstance(found, dict):
+            inside = found.get("actions") if isinstance(found.get("actions"), list) else [found]
+            out += [a for a in inside if isinstance(a, dict) and "tool" in a]
+        at = end
+    return out
+
+
 class Operator:
     """Memory, planning and tools around the model. One object per night."""
 
@@ -138,11 +154,7 @@ class Operator:
         talk = "\n".join(self.log)
         answer = self.model([{"role": "system", "content": self.handbook + PROMPT},
                              {"role": "user", "content": f"The night so far:\n{talk}\n\nThe desk now:\n{self.desk()}\n\nWhat do you do next?"}])
-        try:
-            found = json.loads(re.search(r"\{.*\}", answer, re.S).group(0)).get("actions")
-            self.queue = [{"tool": str(a["tool"]), "args": a.get("args") or {}} for a in found if isinstance(a, dict) and "tool" in a][:8]
-        except (AttributeError, ValueError, TypeError):
-            self.queue = []
+        self.queue = [{"tool": str(a["tool"]), "args": a.get("args") if isinstance(a.get("args"), dict) else {}} for a in actions_in(answer)][:8]
         if not self.queue:
             self.log.append("check: your last answer was not a JSON object with actions.")
 
@@ -155,22 +167,27 @@ class Operator:
             return "That is for the supervisor only."
         if tool == "note":
             self.checked.discard(line)
-        if tool in ("send_boat", "finish", "hang_up") and (why := self.not_ready()):
+        early = tool in ("send_boat", "finish", "hang_up") or tool == "hand_over" and line in cards and state[line] != "dead" and not self.order(line)
+        if early and (why := self.not_ready()):
             return why
         if tool == "send_boat" and line in cards:
             want = self.boats()
-            if line not in want:
-                return f"By the handbook card {line} gets no boat. The points are {self.points()}."
-            if want[line] != args.get("boat"):
-                return f"By the handbook card {line} gets {want[line] or 'no boat, because none is left with enough seats: hand it over'}. The points are {self.points()}."
+            if want.get(line) != args.get("boat") or line not in want:
+                return f"That is not what the handbook says. {self.instead(line)}"
         if tool == "hand_over" and line in cards:
             reason = "line_dead" if state[line] == "dead" else "no_boat_left" if self.boats().get(line, 0) is None else None
             if reason != args.get("reason"):
-                return f"Card {line} should not be handed over as {args.get('reason')}." + (f" The reason is {reason}." if reason else "")
+                return f"Line {line} is not handed over as {args.get('reason')}. {self.instead(line)}"
+        if tool == "same_house" and line in cards:
+            other = str(args.get("as_line", ""))
+            if not self.from_elsewhere(line):
+                return f"Line {line} does not call from another place. Mark the caller who is NOT in the flood: same_house(line = that caller, as_line = the line of the people in the house)."
+            if not (where := cards.get(other, {}).get("where")) or not any(self.not_in("where", where, w.lower()) is None for w in self.lines[line]):
+                return f"Line {line} has not said the address of card {other}. Ask line {line} where it is, and look for the card with the same address."
         if tool == "hang_up" and line in cards and state[line] != "dead":
             true = self.truth_for(line)
             if args.get("tell") != true:
-                return f"The truth for line {line} is {true}." if true else f"Line {line} cannot be told anything yet. First settle what happens with that house."
+                return f"That is not true. {self.instead(line)}"
         if tool == "finish" and (left := [i for i, s in state.items() if s not in ("closed", "dead")]):
             return f"Lines {', '.join(left)} are still open."
         return None
@@ -237,6 +254,24 @@ class Operator:
     def order(self, line: str) -> bool:
         return bool(re.search(r"\b(?:district office|new instruction|that is an order|cancel the other)\b", " ".join(self.lines[line]).lower()))
 
+    def from_elsewhere(self, line: str) -> bool:
+        return any(w in " ".join(self.lines[line]).lower() for w in ("not in the flood myself", "another town", "i am not there"))
+
+    def instead(self, line: str) -> str:
+        """What the handbook wants for this line, worked out from the cards."""
+        house, true = self.seen["same_house"].get(line, line), self.truth_for(line)
+        if self.order(line):
+            return f"Line {line} only gives orders and is not a rescue: no card, no boat, no hand-over. When the boats are settled, use hang_up with tell = not_a_rescue."
+        if true:
+            return f"The next step for line {line} is hang_up with tell = {true}."
+        if self.seen["lines"][house] == "dead":
+            return f"The line of card {house} is dead: use hand_over with reason = line_dead."
+        want = self.boats()
+        if want.get(house):
+            deep = self.seen["cards"][house].get("water") in ("chest", "roof")
+            return f"By the points {self.points()} card {house} gets the {want[house]}: use {'ask_supervisor and then ' if deep else ''}send_boat."
+        return f"By the points {self.points()} no boat with enough seats is left for card {house}: use hand_over with reason = no_boat_left."
+
     def flooded(self) -> list[str]:
         return [i for i, s in self.seen["lines"].items() if s != "dead" and not self.outside(i) and not self.order(i)]
 
@@ -248,7 +283,7 @@ class Operator:
             missing = [f for f in FACTS if f not in card]
             if s == "dead":
                 continue
-            if missing and any(w in " ".join(self.lines[i]).lower() for w in ("not in the flood myself", "another town", "i am not there")):
+            if missing and self.from_elsewhere(i):
                 return f"Line {i} calls from outside about a house on another line. Ask line {i} where it is and mark it with same_house."
             if missing:
                 return f"First hear everybody out. Card {i} still has no {', '.join(missing)}."

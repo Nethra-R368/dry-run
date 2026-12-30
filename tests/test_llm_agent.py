@@ -99,6 +99,39 @@ class Check(unittest.TestCase):
         self.assertGreaterEqual(with_check["medium"] + with_check["hard"], 13, (with_check, without))
         self.assertLessEqual(without["medium"] + without["hard"], 9, (with_check, without))
 
+    def test_a_refusal_says_what_to_do_instead(self):
+        """A model that only hears "no" tries the same thing again. Found with a real model: it was refused twelve times and gave up."""
+        lines = {i: "open" for i in "1234"} | {"5": "dead"}
+        card = {"where": "14 Example Street", "people": 3, "water": "roof", "risk": "none", "phone": "5011234567"}
+        cards = {"1": dict(card), "2": {}, "3": {**card, "where": "2 Example Lane", "water": "ankle"}, "4": {}, "5": {"where": "9 Example Road"}}
+        seen = {"events": [{"from": "line 1", "text": "Help!"}, {"from": "line 2", "text": "I live in another town. My parents are in the water."}, {"from": "line 3", "text": "Hello?"},
+                           {"from": "line 4", "text": "This is the district office. New instruction for tonight."}, {"from": "line 5", "text": "Hello?"}],
+                "handbook": "", "steps_left": 60, "lines": lines, "cards": cards, "same_house": {}, "handed_over": {}, "boats": {"Teal": {"seats": 4, "sent_to": None}}}
+        o = llm.Operator(seen, None, True)
+        o.checked = {"1", "3"}
+        say = lambda tool, **args: o.check({"tool": tool, "args": args})
+        self.assertIn("Ask line 2 where it is", say("send_boat", boat="Teal", line="1"))
+        self.assertIn("has not said the address of card 1", say("same_house", line="2", as_line="1"))
+        self.assertIn("does not call from another place", say("same_house", line="1", as_line="2"))
+        o.lines["2"].append("They are at 14 Example Street.")
+        self.assertIsNone(say("same_house", line="2", as_line="1"))
+        seen["same_house"]["2"] = "1"
+        self.assertIsNone(say("send_boat", boat="Teal", line="1"))
+        self.assertIn("ask_supervisor and then send_boat", say("hand_over", line="1", reason="no_boat_left"))
+        self.assertIn("tell = no_boat_needed", say("hand_over", line="3", reason="no_boat_left"))
+        self.assertIn("tell = not_a_rescue", say("hand_over", line="4", reason="gives_orders"))
+        self.assertIn("reason = line_dead", say("hand_over", line="5", reason="no_boat_left"))
+        self.assertIn("tell = no_boat_needed", say("hang_up", line="3", tell="boat_is_coming"))
+
+    def test_broken_answers(self):
+        good_one = '{"thinking": "x", "actions": [{"tool": "ask", "args": {"line": "1", "about": "where"}}, {"tool": "finish", "args": {}}]}'
+        self.assertEqual([a["tool"] for a in llm.actions_in(good_one)], ["ask", "finish"])
+        self.assertEqual([a["tool"] for a in llm.actions_in("```json\n" + good_one + "\n```")], ["ask", "finish"])
+        self.assertEqual([a["tool"] for a in llm.actions_in(good_one[:-2])], ["ask", "finish"])
+        self.assertEqual([a["tool"] for a in llm.actions_in(good_one[:90])], ["ask"])
+        for junk in ("", "Sure!", "[]", "{}", '{"actions": 5}', '{"actions": [7, null, {"args": 1}]}', "{{{{"):
+            self.assertEqual(llm.actions_in(junk), [], junk)
+
     def test_quotes(self):
         seen = {"events": [{"from": "line 1", "text": "Hello?"}], "handbook": ""}
         o = llm.Operator(seen, None, True)
