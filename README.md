@@ -5,6 +5,8 @@ An RL environment whose score cannot be tricked: only an agent that really liste
 
 **[Open it in your browser](https://nethra-r368.github.io/dry-run/)**: the same Python code runs there. Watch the honest operator, pick a cheat, or take a night shift yourself.
 
+[Film, 2:23](https://youtu.be/b6XMGr35N50) · [Slides](docs/Dry-Run.pdf)
+
 ![One hard night: six calls, two boats](page/night.png)
 
 ## The job
