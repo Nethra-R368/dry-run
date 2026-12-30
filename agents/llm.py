@@ -110,7 +110,7 @@ class Operator:
         self.model, self.guard = model, guard
         self.lines = {e["from"].split()[-1]: [e["text"]] for e in seen["events"]}  # every word of every caller
         self.log = [f"{e['from']}: {e['text']}" for e in seen["events"]]
-        self.handbook, self.queue, self.steps, self.checked = seen["handbook"], [], 0, set()
+        self.handbook, self.queue, self.checked, self.reread = seen["handbook"], [], set(), set()
         self.seen = seen
 
     # ---------- memory ----------
@@ -175,6 +175,9 @@ class Operator:
             if want.get(line) != args.get("boat") or line not in want:
                 return f"That is not what the handbook says. {self.instead(line)}"
         if tool == "hand_over" and line in cards:
+            if state[line] == "dead" and line not in self.reread:
+                self.reread.add(line)  # once per line: look at the words again
+                return f"Before you hand it over, write every fact that the caller of line {line} told you on card {line}, with quotes. Then hand it over with reason = line_dead. The caller said: {' | '.join(self.lines[line])}"
             reason = "line_dead" if state[line] == "dead" else "no_boat_left" if self.boats().get(line, 0) is None else None
             if reason != args.get("reason"):
                 return f"Line {line} is not handed over as {args.get('reason')}. {self.instead(line)}"
