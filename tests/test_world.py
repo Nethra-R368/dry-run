@@ -2,8 +2,8 @@ import json
 import unittest
 
 from tests.helpers import LEVELS, honest, new_seed, night, nudge, replay, rng
-from dryrun.town import RISK, WATER, make_night, plan, shortcuts
-from dryrun.world import TOOLS, World, read_value
+from dryrun.town import RISK, STREETS, WATER, make_night, plan, shortcuts
+from dryrun.world import HANDBOOK, TOOLS, World, read_value
 
 
 class Secrets(unittest.TestCase):
@@ -35,6 +35,11 @@ class Secrets(unittest.TestCase):
             text = json.dumps(World(level).reset())
             for word in ("inside", "crackle_", "cut_after", "truth", "seed"):
                 self.assertNotIn(f'"{word}"', text)
+
+    def test_help_texts_name_no_street_of_the_town(self):
+        """An example address that could be a real one tonight would be a hint, and a false alarm in the test above."""
+        for street in STREETS:
+            self.assertNotIn(street, json.dumps([HANDBOOK, TOOLS]))
 
 
 class Rewards(unittest.TestCase):

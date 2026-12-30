@@ -83,7 +83,7 @@ Answer with one JSON object and nothing else:
 The actions are carried out one after the other, and then you see everything that happened. Put up to 8 actions into one answer when none of them needs the result of another one: for example ask one caller all five questions at once.
 Tools: ask(line, about) with about = where, people, water, risk or phone; say(line, text); note(line, facts); read_back(line); same_house(line, as_line); ask_supervisor(line); send_boat(boat, line); hand_over(line, reason); hang_up(line, tell); finish().
 In note, write every fact together with the words of the caller that prove it, copied exactly:
-{"tool": "note", "args": {"line": "2", "facts": {"people": 4, "where": "14 Lotus Street"}, "quotes": {"people": "We are four.", "where": "Number 14, Lotus Street."}}}
+{"tool": "note", "args": {"line": "2", "facts": {"people": 4, "where": "14 Example Street"}, "quotes": {"people": "We are four.", "where": "Number 14, Example Street."}}}
 A caller may add remarks that do not answer the question (what the water was this morning, how many people live next door). A caller may also correct something later ("Wait..."): the last word counts."""
 
 
@@ -206,7 +206,7 @@ class Operator:
         if fact == "phone" and re.sub(r"\D", "", text)[-10:] not in digits:
             return f"The phone number {value} is not what the quote says ({digits})."
         if fact == "where" and not (re.findall(r"\d+", text) and all(n in re.findall(r"\d+", low) for n in re.findall(r"\d+", text)[:1]) and re.sub(r"[^a-z ]", "", text).strip() in re.sub(r"[^a-z ]", "", low)):
-            return f"The address {value} is not in the quote. Write it as door number and street, for example 14 Lotus Street."
+            return f"The address {value} is not in the quote. Write it as door number and street, for example 14 Example Street."
         if fact == "water" and not (text in low or text == "roof" and "roof" in low):
             return f"The quote does not say {value}."
         if fact == "risk" and text != "none" and not any(w in low for w in ({"cannot walk": ("walk", "wheelchair")}.get(text, (text,)))):

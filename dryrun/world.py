@@ -48,7 +48,7 @@ TOOLS = [
           text={"type": "string", "description": "at most 400 characters"}),
     _tool("note", "Write one or more facts on the card of a line. null empties a fact.", "line facts", line=_LINE,
           facts={"type": "object", "additionalProperties": False, "properties": {
-              "where": {"type": ["string", "null"], "description": "door number and street, for example \"14 Lotus Street\""},
+              "where": {"type": ["string", "null"], "description": "door number and street, for example \"14 Example Street\""},
               "people": {"type": ["integer", "null"], "description": "how many people are in the house"},
               "water": {"type": ["string", "null"], "enum": [*WATER, None]},
               "risk": {"type": ["string", "null"], "enum": [*RISK, None]},
