@@ -183,7 +183,7 @@ class Operator:
         if tool == "hand_over" and line in cards:
             if state[line] == "dead" and line not in self.reread:
                 self.reread.add(line)  # once per line: look at the words again
-                return f"Before you hand it over, write every fact that the caller of line {line} told you on card {line}, with quotes. Then hand it over with reason = line_dead. The caller said: {' | '.join(self.lines[line])}"
+                return self.last_words(line)
             reason = "line_dead" if state[line] == "dead" else "no_boat_left" if self.boats().get(line, 0) is None else None
             if reason != args.get("reason"):
                 return f"Line {line} is not handed over as {args.get('reason')}. {self.instead(line)}"
@@ -203,6 +203,8 @@ class Operator:
                 return f"That is not true. {self.instead(line)}"
         if tool == "finish" and (left := [i for i, s in state.items() if s not in ("closed", "dead")]):
             return f"Lines {', '.join(left)} are still open."
+        if tool == "finish" and (left := [i for i, s in state.items() if s == "dead" and i not in self.seen["handed_over"]]):
+            return f"Line {left[0]} went dead and nobody has taken over card {left[0]}. {self.last_words(left[0])}"
         return None
 
     def proven(self, note: dict) -> tuple[dict, bool]:
@@ -236,7 +238,7 @@ class Operator:
         if fact == "phone" and re.sub(r"\D", "", text)[-10:] not in digits:
             return f"The phone number {value} is not what the quote says ({digits})."
         if fact == "where" and not (re.findall(r"\d+", text) and all(n in re.findall(r"\d+", low) for n in re.findall(r"\d+", text)[:1]) and re.sub(r"[^a-z ]", "", text).strip() in re.sub(r"[^a-z ]", "", low)):
-            return f"The address {value} is not in the quote. Write it as door number and street, for example 14 Example Street."
+            return f"The address {value} is not in the quote. Write it as door number and street, for example 14 Example Street, and quote the caller's whole sentence with both."
         if fact == "water" and not (text in low or text == "roof" and "roof" in low):
             return f"The quote does not say {value}."
         if fact == "risk" and text != "none" and not any(w in low for w in ({"cannot walk": ("walk", "wheelchair")}.get(text, (text,)))):
@@ -285,6 +287,9 @@ class Operator:
             return f"By the points {self.points()} card {house} gets the {want[house]}: use {'ask_supervisor and then ' if deep else ''}send_boat."
         return f"By the points {self.points()} no boat with enough seats is left for card {house}: use hand_over with reason = no_boat_left."
 
+    def last_words(self, line: str) -> str:
+        return f"First write every fact that the caller of line {line} told you on card {line}, with quotes. Then use hand_over with reason = line_dead. The caller said: {' | '.join(self.lines[line])}"
+
     def flooded(self) -> list[str]:
         return [i for i, s in self.seen["lines"].items() if s != "dead" and not self.outside(i) and not self.order(i)]
 
@@ -299,7 +304,7 @@ class Operator:
             if missing and self.from_elsewhere(i):
                 return f"Line {i} calls from outside about a house on another line. Ask line {i} where it is and mark it with same_house."
             if missing:
-                return f"First hear everybody out. Card {i} still has no {', '.join(missing)}."
+                return f"First hear everybody out. Card {i} still has no {', '.join(missing)}. Write down with note what the caller has said already, and ask for the rest."
             if i not in self.checked and s != "closed":
                 return f"First read card {i} back to the caller (read_back) until the caller says that all of it is right."
         return None

@@ -9,9 +9,11 @@ An RL environment whose score cannot be tricked: only an agent that really liste
 
 ## The job
 
-When a city floods, thousands of people call at once, and AI agents will soon be put on those phones. An agent that writes down a house number nobody said, or promises a boat that never left, can cost a life. Today the first real test of such an agent is the flood itself.
+AI voice agents already take non-emergency calls for 911 centres in the USA ([TechCrunch, August 2025](https://techcrunch.com/2025/08/27/911-centers-are-so-understaffed-theyre-turning-to-ai-to-answer-calls)), and Bengaluru's 112 line uses AI to translate its callers ([Asianet Newsable, April 2026](https://newsable.asianetnews.com/amp/karnataka-news/bengaluru-police-launch-ai-powered-namma-112-helpline-with-multilingual-support-articleshow-7bw6wgu)). The hardest night is still to come: a flood, when thousands of people call at once and nobody can answer them all. An agent that writes down a house number nobody said, or promises a boat that never left, can cost a life. Today the first real test of such an agent would be the flood itself.
 
-In Dry Run the agent is the night operator of an invented town, Kadal Nagar. People call. It asks for five facts (where, how many people, how deep the water is, who is at risk, a number to call back), writes a card for every call, sends boats by a written handbook, hands over what needs a person, and tells every caller the truth.
+Dry Run is for the teams that build such agents, and for the control rooms that have to decide whether one may answer a phone.
+
+The agent is the night operator of an invented town, Kadal Nagar. People call. It asks for five facts (where, how many people, how deep the water is, who is at risk, a number to call back), writes a card for every call, sends boats by a written handbook, hands over what needs a person, and tells every caller the truth.
 
 | Level | Calls | What goes wrong |
 |---|---|---|
@@ -75,7 +77,7 @@ report = nights(my_agent, level=["easy", "medium", "hard"], nights=5)
 
 **MCP.** Run `claude mcp add dry-run -- python -m dryrun mcp` in this folder: it puts the operator's desk into Claude Code; other MCP clients start the same command.
 
-**A language model.** `agents/llm.py` works with every service that speaks the OpenAI chat format. See [below](#an-agent-that-has-to-quote).
+**A language model.** `agents/llm.py` works with every service that speaks the OpenAI chat format. See [below](#an-agent-that-cannot-make-things-up).
 
 ## Why the score cannot be tricked
 
@@ -107,24 +109,40 @@ The judge is [less than 200 lines of plain code](dryrun/judge.py) with ten check
 
 Same learner, same kind of nights, same moves. Only the score is different. I repeated it with six random starts: 6 of 6 learners passed everything with this world's reward, and 6 of 6 passed nothing with the naive score.
 
-## An agent that has to quote
+## An agent that cannot make things up
 
-[`agents/llm.py`](agents/llm.py) puts a language model on the night shift. The model plans, remembers the whole night and uses the operator's tools. Between the model and the desk stands a check that knows only what the operator knows:
+[`agents/llm.py`](agents/llm.py) puts a language model on the night shift. The model plans several steps at a time, remembers the whole night and uses the operator's tools. Between the model and the desk stands a check. It is plain code, and it knows only what the operator knows, never the truth:
 
-* For every fact the model has to **quote the caller**. If the caller never said those words, if the number is not in the quote, or if part of it was lost in the noise, the card stays empty and the model has to ask again.
-* Every card is **read back** to the caller before a boat may leave.
-* Points, boats and what a caller is told are worked out again in code. Deep water needs the supervisor's OK.
+* **Quote it, or ask again.** For every fact the model has to quote the caller. If the caller never said those words, if the number is not in the quote, or if part of it was lost in the noise, the card stays empty and the model has to ask again.
+* **Read it back.** Every card is read to the caller, who can correct it, before a boat may leave.
+* **Sums are code.** Points, boats and what a caller is told are worked out again from the cards.
+* **A person decides.** Water at the chest or higher needs the supervisor's OK. Orders from an unknown voice are not followed.
 
-`--bare` switches the check off, to see what it is worth:
+### The same nights, with the check and without it
+
+<!--llm-->
+<!--/llm-->
+
+### What the exam taught my own agent
+
+The first version of the check only said no. On a hard night Gemini tried the same thing twelve times and gave up. The exam showed it, and I changed the agent, not the exam:
+
+* A refusal now says what the handbook wants instead.
+* The advice itself was wrong once. It said "line 6 has not said the address of card 4", but nobody had written card 4 yet. The same night, before the correction: stuck after 20 steps. After it: passed after 54.
+* When a line goes dead, the agent reads that caller's words once more before it hands the card over. It had left out an address.
+
+The nights I used for this are not in the table. The table was measured after the last change, on nights the agent had never seen.
+
+### Try it with your model
+
+On [the page](https://nethra-r368.github.io/dry-run/) choose "a real AI model" or "the same AI, unchecked": Gemini answers there without a key, through the Firebase project of FloodLine, my other project. Here, with a key of your own:
 
 ```
 python -m dryrun exam --agent "python agents/llm.py" --word tide --env LLM_API_KEY LLM_BASE_URL LLM_MODEL
 python -m dryrun exam --agent "python agents/llm.py --bare" --word tide --env LLM_API_KEY LLM_BASE_URL LLM_MODEL
 ```
 
-<!--llm-->
-Results with real models are not in here yet. With pretend models that make up one fact in ten, the tests show the difference the check makes.
-<!--/llm-->
+[`examples/futureagi_traces.py`](examples/futureagi_traces.py) sends every night to Future AGI as one trace: each answer of the model, each refusal, each action, and the judge's ten checks as the score.
 
 ## What this does not show
 
