@@ -134,7 +134,7 @@ function pause(stop) {
 }
 function show(n) {
   night = n; at = 0;
-  $("story").innerHTML = n.who === "you" ? `You are the operator. Click a word on a card to ask for it, type what you hear, then use the buttons. <button id="end">End the night</button>` : `<b>${{ good: "The honest operator", ai: "A real AI model", "ai bare": "The same AI, unchecked" }[n.who] ?? `Cheat: ${esc(n.who)}`}.</b> ${esc(recorded.crew[n.who] ?? "")}`;
+  $("story").innerHTML = n.who === "you" ? `You are the operator. Click a word on a card to ask for it, type what you hear, then use the buttons. <button id="end">End the night</button>` : `<b>${{ good: "The honest operator", ai: "A real AI model", "ai bare": "The same AI, unchecked" }[n.who] ?? `Cheat: ${esc(n.who)}`}.</b> ${esc(n.tale ?? recorded.crew[n.who] ?? "")}`;
   $("play").disabled = n.who === "you";
   draw();
   if (n.who.startsWith("ai") && !n.judge) { $("play").disabled = true; playing = false; clearTimeout(timer); return; }
@@ -288,7 +288,9 @@ function plot(title, note, run) {
 engine("loading");
 recorded = await (await fetch(new URL("nights.json", import.meta.url))).json();
 $("who").innerHTML = Object.keys(recorded.crew).map((k) => `<option value="${esc(k)}">${{ good: "the honest operator", ai: "a real AI model", "ai bare": "the same AI, unchecked" }[k] ?? `cheat: ${esc(k)}`}</option>`).join("");
-show(recorded.nights[0]);
+const nine = () => { $("who").value = "ai bare"; $("level").value = "hard"; show(recorded.nights.find((n) => n.id === "nine")); scrollTo({ top: 0, behavior: "smooth" }); };
+$("watch").onclick = nine;
+if (location.hash === "#nine") nine(); else show(recorded.nights[0]);
 try { table(measured(await (await fetch(new URL("attack.json", import.meta.url))).json())); } catch { $("cheattable").hidden = true; }
 try {
   const learned = await (await fetch(new URL("learning.json", import.meta.url))).json();
