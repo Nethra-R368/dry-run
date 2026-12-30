@@ -23,13 +23,14 @@ button.main { background: var(--lamp); color: #221a05; border-color: var(--lamp)
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 0; }
 .bar label { color: var(--dim); display: inline-flex; gap: 8px; align-items: center; }
 .bar .speed input { width: 90px; accent-color: var(--lamp); }
-#engine { color: var(--dim); font-size: 14px; margin-left: auto; }
-#story { margin: 2px 0 10px; min-height: 24px; }
+.under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; margin: 2px 0 10px; min-height: 24px; }
+.under p { margin: 0; }
+#engine { color: var(--dim); font-size: 14px; }
 #time { width: 100%; accent-color: var(--lamp); margin: 12px 0 0; }
 
 .street { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 0; }
 .street.one { max-width: 430px; margin: 0 auto; }
-.call { display: flex; flex-direction: column; min-width: 0; padding: 0 6px; }
+.call { display: grid; grid-template-rows: subgrid; grid-row: span 3; min-width: 0; padding: 0 6px; }
 .bubble { background: var(--chalk); color: var(--ink); border-radius: 12px; padding: 8px 10px; font-size: 14px; line-height: 1.32; min-height: 92px; position: relative; overflow-wrap: anywhere; transition: opacity .3s; }
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; border: 8px solid transparent; border-top-color: var(--chalk); border-bottom: 0; translate: -50% 0; }
 .call:not(.now) .bubble { opacity: .62; }
@@ -47,8 +48,10 @@ button.main { background: var(--lamp); color: #221a05; border-color: var(--lamp)
 .card h3 span { font-weight: 400; color: #5a5441; }
 .row { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px; border-top: 1px solid var(--paper2); padding: 2px 0; min-height: 26px; align-items: baseline; }
 .row > :first-child { color: #6a634d; font-size: 13px; }
-.row output { overflow-wrap: anywhere; font-weight: 600; }
-.row.made output { color: var(--bad); text-decoration: underline wavy var(--bad) 1px; text-underline-offset: 3px; }
+.row output { overflow-wrap: anywhere; }
+.row output b { font-weight: 600; }
+.row.made output { color: var(--bad); }
+.row.made b { text-decoration: underline wavy var(--bad) 1px; text-underline-offset: 3px; }
 .row.made small { display: block; color: var(--bad); font-size: 12px; font-weight: 400; }
 .row button { all: unset; cursor: pointer; color: #7a4a00; text-decoration: underline; font-size: 13px; }
 .row button:focus-visible { outline: 3px solid #7a4a00; }
@@ -94,6 +97,5 @@ footer { color: var(--dim); font-size: 14px; padding: 20px clamp(14px, 3vw, 36px
 }
 @media (max-width: 600px) {
   .street { grid-template-columns: repeat(min(var(--n, 2), 2), minmax(0, 1fr)); }
-  #engine { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

@@ -50,7 +50,8 @@ function inWords({ tool, args, reply }) {
 
 // ---------- drawing ----------
 const DEPTH = { ankle: 7, knee: 17, waist: 28, chest: 39, roof: 88 };
-const person = (x, y, c = "#f0c9a0") => `<g transform="translate(${x} ${y})" fill="${c}"><circle cx="0" cy="-42" r="6"/><path d="M-6 0v-22q0-11 6-11t6 11V0z"/></g>`;
+const SKIN = ["#f0c9a0", "#c98f62", "#e2b083", "#a8714a"];
+const person = (x, y, c = SKIN[0]) => `<g transform="translate(${x} ${y})" fill="${c}" stroke="#1d2a30" stroke-width=".8"><circle cx="0" cy="-42" r="6"/><path d="M-6 0v-22q0-11 6-11t6 11V0z"/></g>`;
 function kindOf(i) {
   const first = night.frames[0].words[i] ?? "";
   return /district office/.test(first) ? "order" : /not in the flood|another town/.test(first) ? "outside" : "house";
@@ -58,11 +59,11 @@ function kindOf(i) {
 function house(i, f) {
   const said = f.said[i], kind = kindOf(i), dead = f.lines[i] === "dead", spoke = f.lines[i] !== "ringing";
   const wire = dead ? `<path d="M100 0v16l-9 6M100 46v16" class="wire"/><text x="112" y="34" font-size="12" fill="#ffb4a8">line dead</text>` : `<path d="M100 0V62"/>`;
-  if (kind === "order") return svg(`${wire}<rect x="52" y="62" width="96" height="88" fill="#34454d"/><rect x="60" y="70" width="80" height="17" fill="#e9f1f2"/><text x="100" y="83" text-anchor="middle" font-size="11" fill="#1d2a30">DISTRICT OFFICE?</text>${person(100, 150, "#b9c6cb")}<path d="M0 150h200v20H0z" fill="#22343c"/>`);
+  if (kind === "order") return svg(`${wire}<rect x="52" y="62" width="96" height="88" fill="#34454d"/><rect x="60" y="70" width="80" height="17" fill="#e9f1f2"/><text x="100" y="83" text-anchor="middle" font-size="8.600" font-weight="700" fill="#1d2a30">DISTRICT OFFICE?</text>${person(100, 150, "#b9c6cb")}<path d="M0 150h200v20H0z" fill="#22343c"/>`);
   if (kind === "outside") return svg(`<path d="M100 0V84"/><path d="M0 170V146Q60 96 110 118T200 132V170z" fill="#29463c"/>${person(100, 128, "#dfe9ea")}<text x="100" y="162" text-anchor="middle" font-size="12" fill="#c5d6d2">calls from another town</text>`);
   const n = Math.min(said.people ?? 0, 10), up = said.water === "roof", deep = DEPTH[said.water] ?? 3;
   let folk = "";
-  for (let k = 0; k < n; k++) folk += person(100 + (k - (n - 1) / 2) * Math.min(19, 104 / n), up ? 62 : 150);
+  for (let k = 0; k < n; k++) folk += person(100 + (k - (n - 1) / 2) * Math.min(19, (up ? 118 : 104) / n), up ? 62 : 150, SKIN[(k + Number(i)) % 4]);
   if (!n && spoke) folk = `<text x="100" y="${up ? 54 : 126}" text-anchor="middle" font-size="26" fill="#ffcf66">?</text>`;
   const risk = said.risk && said.risk !== "none" ? `<g><rect x="52" y="68" width="96" height="18" rx="9" fill="#ffcf66"/><text x="100" y="81.500" text-anchor="middle" font-size="12.500" font-weight="700" fill="#221a05">${said.risk}</text></g>` : "";
   const boat = Object.entries(f.boats).find(([, b]) => b.sent_to && f.cards[i].where === b.sent_to)?.[0];
@@ -79,10 +80,12 @@ function card(i, f, mine) {
     const v = c[k], made = v !== undefined && !linked && said[k] !== v;
     const why = made ? `<small>${said[k] === undefined || !heardBefore(i, k, v) ? "nobody said that" : "the caller corrected it"}</small>` : "";
     return mine ? `<div class="row"><button data-ask="${i} ${k}" title="Ask line ${i}: ${k}?">${k}?</button><input data-note="${i} ${k}" value="${esc(v ?? "")}" aria-label="Card ${i}, ${k}"></div>`
-      : `<div class="row${made ? " made" : ""}"><span>${k}</span><output>${v === undefined ? "" : shown(k === "phone" ? v : String(v))}${why}</output></div>`;
+      : `<div class="row${made ? " made" : ""}"><span>${k}</span><output><b>${v === undefined ? "" : shown(String(v))}</b>${why}</output></div>`;
   }).join("");
   const told = night.frames.slice(0, at + 1).map((x) => x.did).filter((d) => d?.tool === "hang_up" && d.args.line === i && /closed/.test(d.reply.text)).pop();
-  const tags = [linked && `same house as line ${linked}`, f.over[i] && "with the supervisor", told && `told: ${TELL[told.args.tell]}`].filter(Boolean).map((t) => `<div class="tag">${t}</div>`).join("");
+  const gone = Object.values(f.boats).some((b) => b.sent_to && b.sent_to === f.said[linked ?? i].where);
+  const lie = told?.args.tell === "boat_is_coming" && !gone;
+  const tags = [linked && `same house as line ${linked}`, f.over[i] && "with the supervisor", told && `told: ${TELL[told.args.tell]}`].filter(Boolean).map((t) => `<div class="tag${lie && t.startsWith("told") ? " lie" : ""}">${t}${lie && t.startsWith("told") ? ". Not true!" : ""}</div>`).join("");
   return `<div class="card"><h3>Card ${i}<span>${{ ringing: "ringing", open: "on the line", closed: "hung up", dead: "line dead" }[f.lines[i]]}</span></h3>${rows}${tags}${mine ? hands(i, f) : ""}</div>`;
 }
 const heardBefore = (i, k, v) => night.frames.slice(0, at + 1).some((x) => x.said[i][k] === v);
