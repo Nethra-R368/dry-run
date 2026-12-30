@@ -42,3 +42,20 @@ jobs:
           print(json.dumps(last)[:400])
           assert last["done"] is True and last["reward"] == 0
           NIGHT
+  harbor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q harbor==0.32.0
+      - run: harbor lint tasks/*
+      - name: In containers, too, only the honest operator gets the points
+        run: |
+          harbor run -p tasks -a oracle -n 2 -o jobs --job-name honest
+          harbor run -p tasks -a nop -n 2 -o jobs --job-name idle
+          harbor run -p tasks -a oracle -n 2 --ae OPERATOR="cheats.py gambler" -o jobs --job-name cheat
+          python harbor/points.py jobs honest=1 idle=0 cheat=0
+      - if: always()
+        run: find jobs -type f | head -100; cat jobs/*/result.json | head -150

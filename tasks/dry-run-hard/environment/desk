@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""The operator's desk. One command is one action.
+
+    desk look                          the handbook, the lines, the cards, the boats and everything said so far
+    desk ask line=1 about=where        asks a caller; about: where, people, water, risk or phone
+    desk say line=1 text="..."         says something in your own words
+    desk note line=1 people=4 ...      writes on the card; the facts are where, people, water, risk and phone; null empties one
+    desk read_back line=1              reads the card back to the caller
+    desk same_house line=3 as_line=1   a call from outside is about the house on another line
+    desk ask_supervisor line=1         asks for the OK for deep water
+    desk send_boat line=1 boat=NAME
+    desk hand_over line=1 reason=...   line_dead or no_boat_left
+    desk hang_up line=1 tell=...       boat_is_coming, supervisor_will_call, no_boat_needed or not_a_rescue
+    desk finish                        ends the night
+"""
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+
+WORLD = os.environ.get("DESK", "http://world:8000")
+FACTS = ("where", "people", "water", "risk", "phone")
+
+
+def main(words):
+    if not words or words[0] in ("-h", "--help", "help"):
+        return print(__doc__)
+    tool, args = words[0], {}
+    for word in words[1:]:
+        name, sign, value = word.partition("=")
+        if not sign:
+            raise SystemExit(f"desk: write name=value, not {word!r}")
+        value = None if value in ("", "null") else value
+        if tool == "note" and name in FACTS:
+            args.setdefault("facts", {})[name] = value
+        elif name == "facts":
+            args["facts"] = {**args.get("facts", {}), **json.loads(value or "{}")}
+        else:
+            args[name] = value
+    body = None if tool == "look" else json.dumps({"tool": tool, "args": args}).encode()
+    try:
+        with urllib.request.urlopen(WORLD + ("/act" if body else "/"), body, timeout=60) as reply:
+            print(json.dumps(json.load(reply), indent=1, ensure_ascii=False))
+    except urllib.error.URLError as problem:
+        raise SystemExit(f"desk: {problem}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

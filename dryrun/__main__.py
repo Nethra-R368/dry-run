@@ -39,6 +39,13 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--port", type=int, default=8000)
     a.add_argument("--host", default="127.0.0.1")
 
+    a = sub.add_parser("night", help="one night with one try, for harnesses such as Harbor")
+    a.add_argument("--level", choices=LEVELS, default="easy")
+    a.add_argument("--receipt", default="receipt.json", help="where the receipt goes (receipt.json)")
+    a.add_argument("--secret", metavar="FILE", type=Path, help="if this file is there, it holds the secret of the night; if not, the night is new")
+    a.add_argument("--port", type=int, default=8000)
+    a.add_argument("--host", default="127.0.0.1")
+
     a = sub.add_parser("mcp", help="open a door for MCP clients")
     a.add_argument("--level", choices=LEVELS, default="easy")
 
@@ -47,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--plain", action="store_true")
 
     o = top.parse_args(argv)
-    if o.what in ("pipe", "mcp", "serve"):
+    if o.what in ("pipe", "mcp", "serve", "night"):
         from . import doors
 
         if o.what == "pipe":
@@ -55,8 +62,8 @@ def main(argv: list[str] | None = None) -> int:
         elif o.what == "mcp":
             doors.mcp(o.level)
         else:
-            server = doors.serve(o.port, o.host)
-            print(f"The control room is open at http://{o.host}:{server.server_port}")
+            server = one_night(o) if o.what == "night" else doors.serve(o.port, o.host)
+            print(f"The control room is open at http://{o.host}:{server.server_port}", flush=True)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
@@ -66,6 +73,13 @@ def main(argv: list[str] | None = None) -> int:
 
 
 # ---------- commands ----------
+def one_night(o):
+    from .shift import Shift, open_door
+
+    seed = bytes.fromhex(o.secret.read_text().strip()) if o.secret and o.secret.exists() else None
+    return open_door(Shift(o.level, o.receipt, seed), o.port, o.host)
+
+
 def exam(o) -> int:
     from .exam import PASS_MARK, exam as run
     from .host import Silent, reach

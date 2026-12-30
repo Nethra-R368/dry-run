@@ -1,0 +1,17 @@
+# The agent's own container is the service "main"; Harbor adds it. Here is only the world next to it.
+services:
+  main:
+    depends_on:
+      world:
+        condition: service_healthy
+  world:
+    build:
+      context: ./world
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+      start_period: 2s

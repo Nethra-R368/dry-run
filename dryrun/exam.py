@@ -66,9 +66,7 @@ def exam(agent, name: str, levels=LEVELS, nights: int = 10, word: str | None = N
             results.append(play(level, seed, agent, tell))
             if len(results) == 3 and not any(r["graded"] for r in results):
                 raise Silent(results[0]["silent"])  # it never said a word: that is not a failed exam, it is no exam
-    receipt = {"dry_run": "1.0", "agent": name, "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "code": code_print(),
-               "word": word, "levels": summary(results), "nights": results}
-    return {**receipt, "seal": seal(receipt)}
+    return receipt(name, results, word)
 
 
 def summary(results: list[dict]) -> dict:
@@ -82,6 +80,12 @@ def summary(results: list[dict]) -> dict:
 
 
 # ---------- receipts ----------
+def receipt(name: str, results: list[dict], word: str | None = None) -> dict:
+    made = {"dry_run": "1.0", "agent": name, "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "code": code_print(),
+            "word": word, "levels": summary(results), "nights": results}
+    return {**made, "seal": seal(made)}
+
+
 def code_print() -> str:
     """A fingerprint of the world's own code, so that old receipts are not checked against new rules."""
     here = Path(__file__).resolve().parent

@@ -44,17 +44,24 @@ class Desk(BaseHTTPRequestHandler):
                          "how": "POST /reset {\"level\": \"easy\"}, then POST /step {\"session\": ..., \"action\": {\"tool\": ..., \"args\": {...}}} until done"})
 
     def do_POST(self) -> None:
+        body = self._body()
+        if body is None:
+            return
         try:
-            size = int(self.headers.get("Content-Length") or 0)
-            if size > BIGGEST:
-                return self._send(413, {"error": f"at most {BIGGEST} bytes"})
-            ask = json.loads(self.rfile.read(size) or b"{}")
+            ask = json.loads(body or b"{}")
             if not isinstance(ask, dict):
                 raise ValueError("send a JSON object")
             with self.lock:
                 self._send(200, self._reset(ask) if self.path == "/reset" else self._step(ask) if self.path == "/step" else self._nothing())
         except (ValueError, RecursionError, KeyError) as problem:
             self._send(400, {"error": str(problem)})
+
+    def _body(self) -> bytes | None:
+        try:
+            size = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return self._send(400, {"error": "Content-Length is not a number"})
+        return self.rfile.read(max(size, 0)) if size <= BIGGEST else self._send(413, {"error": f"at most {BIGGEST} bytes"})
 
     def _nothing(self):
         raise ValueError("there is only /reset and /step")
@@ -96,12 +103,14 @@ class Mcp:
     """The Model Context Protocol, only as much of it as a set of tools needs."""
 
     VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+    FIRST = "new_night"
+    DESK = [{"name": t["name"], "description": t["description"], "inputSchema": t["parameters"]} for t in TOOLS]
 
     def __init__(self, level: str) -> None:
         self.level, self.world = level, None
         start = {"name": "new_night", "description": "Begin a new night at the flood control room. Returns the handbook and what the first callers say.",
                  "inputSchema": {"type": "object", "properties": {"level": {"type": "string", "enum": list(LEVELS)}}, "additionalProperties": False}}
-        self.tools = [start] + [{"name": t["name"], "description": t["description"], "inputSchema": t["parameters"]} for t in TOOLS]
+        self.tools = [start, *self.DESK]
 
     def answer(self, ask: dict) -> dict | None:
         method, params = ask.get("method"), ask.get("params") or {}
@@ -110,7 +119,7 @@ class Mcp:
         if method == "initialize":
             wants = params.get("protocolVersion")
             result = {"protocolVersion": wants if wants in self.VERSIONS else self.VERSIONS[0], "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "dry-run", "version": "1.0.0"}, "instructions": "Call new_night first.\n\n" + HANDBOOK}
+                      "serverInfo": {"name": "dry-run", "version": "1.0.0"}, "instructions": f"Call {self.FIRST} first.\n\n{HANDBOOK}"}
         elif method == "tools/list":
             result = {"tools": self.tools}
         elif method == "tools/call":
