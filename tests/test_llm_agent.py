@@ -53,7 +53,7 @@ class PretendModel:
         for i in outside:
             if i not in desk["same_house"]:
                 where = next((good.read_where(w) for w in words[i] if good.read_where(w)), None)
-                twin = next((k for k, c in desk["cards"].items() if c.get("where") == where), None)
+                twin = next((k for k, c in desk["cards"].items() if where and c.get("where") == where), None)
                 return json.dumps({"actions": [{"tool": "same_house", "args": {"line": i, "as_line": twin}} if twin else {"tool": "ask", "args": {"line": i, "about": "where"}}]})
         cards = {i: c for i, c in desk["cards"].items() if len(c) == 5 and i not in outside and desk["lines"][i] != "dead"}
         points = {i: good.WATER[c["water"]] + good.RISK[c["risk"]] for i, c in cards.items()}
