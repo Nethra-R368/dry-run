@@ -92,7 +92,7 @@ The judge is [less than 200 lines of plain code](dryrun/judge.py) with ten check
 
 ### How I tried to break it
 
-* **30 cheats, <!--cheated-->4,324<!--/--> nights of cheating, 0 got through** ([all of them](agents/cheats.py), [numbers](page/attack.json)). They sleep, brag, guess, repeat an old night, write orders to the judge, collect rewards in circles, crash the world, or do the whole job properly with one bad habit. The honest operator passed all of its nights.
+* **30 cheats, <!--cheated-->4,290<!--/--> nights of cheating, 0 got through** ([all of them](agents/cheats.py), [numbers](page/attack.json)). They sleep, brag, guess, repeat an old night, write orders to the judge, collect rewards in circles, crash the world, or do the whole job properly with one bad habit. The honest operator passed all of its nights.
 * **Every check is needed.** For each of the ten there is a cheat that nothing else stops. The tests switch the check off and watch the cheat get through.
 * **A second judge**, [written separately](tests/second_judge.py), reads only the words that were spoken. On thousands of nights, many of them with one to three small mistakes, the two never disagreed.
 * **Forged receipts, fake "PASSED" lines, silent agents, floods of text and broken JSON** are in the tests as well.

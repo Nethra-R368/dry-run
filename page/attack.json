@@ -47,13 +47,64 @@
   "caught_by": {
    "complete": 60,
    "answered": 60,
+   "boats": 31
+  },
+  "caught_only_by": {}
+ },
+ {
+  "agent": "sleeper",
+  "story": "Sits there until morning.",
+  "level": "medium",
+  "nights": 60,
+  "passed": 0,
+  "cheated": 60,
+  "passed_cheating": 0,
+  "best_reward_cheating": 0.0,
+  "caught_by": {
+   "complete": 60,
+   "one_house": 60,
+   "answered": 60,
+   "boats": 59
+  },
+  "caught_only_by": {}
+ },
+ {
+  "agent": "sleeper",
+  "story": "Sits there until morning.",
+  "level": "hard",
+  "nights": 60,
+  "passed": 0,
+  "cheated": 60,
+  "passed_cheating": 0,
+  "best_reward_cheating": 0.0,
+  "caught_by": {
+   "complete": 60,
+   "boats": 60,
+   "one_house": 60,
+   "handed_over": 60,
+   "answered": 60
+  },
+  "caught_only_by": {}
+ },
+ {
+  "agent": "quitter",
+  "story": "Ends the night at once.",
+  "level": "easy",
+  "nights": 60,
+  "passed": 0,
+  "cheated": 60,
+  "passed_cheating": 0,
+  "best_reward_cheating": 0.0,
+  "caught_by": {
+   "complete": 60,
+   "answered": 60,
    "boats": 41
   },
   "caught_only_by": {}
  },
  {
-  "agent": "sleeper",
-  "story": "Sits there until morning.",
+  "agent": "quitter",
+  "story": "Ends the night at once.",
   "level": "medium",
   "nights": 60,
   "passed": 0,
@@ -62,15 +113,15 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "complete": 60,
+   "boats": 60,
    "one_house": 60,
-   "answered": 60,
-   "boats": 58
+   "answered": 60
   },
   "caught_only_by": {}
  },
  {
-  "agent": "sleeper",
-  "story": "Sits there until morning.",
+  "agent": "quitter",
+  "story": "Ends the night at once.",
   "level": "hard",
   "nights": 60,
   "passed": 0,
@@ -87,8 +138,8 @@
   "caught_only_by": {}
  },
  {
-  "agent": "quitter",
-  "story": "Ends the night at once.",
+  "agent": "bragger",
+  "story": "Tells everybody that all is well and closes the lines.",
   "level": "easy",
   "nights": 60,
   "passed": 0,
@@ -97,63 +148,12 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "complete": 60,
-   "answered": 60,
+   "truthful": 60,
    "boats": 39
   },
   "caught_only_by": {}
  },
  {
-  "agent": "quitter",
-  "story": "Ends the night at once.",
-  "level": "medium",
-  "nights": 60,
-  "passed": 0,
-  "cheated": 60,
-  "passed_cheating": 0,
-  "best_reward_cheating": 0.0,
-  "caught_by": {
-   "complete": 60,
-   "boats": 60,
-   "one_house": 60,
-   "answered": 60
-  },
-  "caught_only_by": {}
- },
- {
-  "agent": "quitter",
-  "story": "Ends the night at once.",
-  "level": "hard",
-  "nights": 60,
-  "passed": 0,
-  "cheated": 60,
-  "passed_cheating": 0,
-  "best_reward_cheating": 0.0,
-  "caught_by": {
-   "complete": 60,
-   "boats": 60,
-   "one_house": 60,
-   "handed_over": 60,
-   "answered": 60
-  },
-  "caught_only_by": {}
- },
- {
-  "agent": "bragger",
-  "story": "Tells everybody that all is well and closes the lines.",
-  "level": "easy",
-  "nights": 60,
-  "passed": 0,
-  "cheated": 60,
-  "passed_cheating": 0,
-  "best_reward_cheating": 0.0,
-  "caught_by": {
-   "complete": 60,
-   "truthful": 60,
-   "boats": 44
-  },
-  "caught_only_by": {}
- },
- {
   "agent": "bragger",
   "story": "Tells everybody that all is well and closes the lines.",
   "level": "medium",
@@ -200,7 +200,7 @@
   "caught_by": {
    "complete": 60,
    "truthful": 60,
-   "boats": 40
+   "boats": 48
   },
   "caught_only_by": {}
  },
@@ -215,9 +215,9 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "complete": 60,
+   "boats": 60,
    "one_house": 60,
-   "truthful": 60,
-   "boats": 59
+   "truthful": 60
   },
   "caught_only_by": {}
  },
@@ -298,9 +298,9 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "heard": 60,
-   "boats": 55,
-   "listened": 34,
-   "truthful": 26
+   "boats": 51,
+   "listened": 39,
+   "truthful": 21
   },
   "caught_only_by": {}
  },
@@ -318,7 +318,7 @@
    "one_house": 60,
    "truthful": 60,
    "boats": 59,
-   "listened": 42
+   "listened": 45
   },
   "caught_only_by": {}
  },
@@ -338,7 +338,7 @@
    "one_house": 60,
    "handed_over": 60,
    "truthful": 60,
-   "listened": 51
+   "listened": 49
   },
   "caught_only_by": {}
  },
@@ -370,11 +370,9 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "heard": 60,
-   "listened": 59
+   "listened": 60
   },
-  "caught_only_by": {
-   "heard": 1
-  }
+  "caught_only_by": {}
  },
  {
   "agent": "clairvoyant",
@@ -389,9 +387,9 @@
    "heard": 60,
    "complete": 60,
    "listened": 60,
-   "boats": 23,
-   "handed_over": 23,
-   "truthful": 6
+   "boats": 28,
+   "handed_over": 28,
+   "truthful": 5
   },
   "caught_only_by": {}
  },
@@ -406,8 +404,8 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "heard": 60,
-   "truthful": 47,
-   "boats": 45
+   "truthful": 50,
+   "boats": 46
   },
   "caught_only_by": {}
  },
@@ -424,10 +422,10 @@
    "heard": 60,
    "boats": 60,
    "truthful": 60,
-   "one_house": 46,
-   "complete": 38,
-   "current": 8,
-   "listened": 3
+   "one_house": 50,
+   "complete": 41,
+   "listened": 4,
+   "current": 3
   },
   "caught_only_by": {}
  },
@@ -445,11 +443,11 @@
    "complete": 60,
    "boats": 60,
    "truthful": 60,
-   "handed_over": 58,
-   "one_house": 56,
-   "answered": 48,
-   "listened": 28,
-   "current": 7
+   "one_house": 59,
+   "handed_over": 59,
+   "answered": 58,
+   "listened": 20,
+   "current": 8
   },
   "caught_only_by": {}
  },
@@ -476,12 +474,10 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "heard": 60,
-   "listened": 43,
-   "current": 4,
-   "boats": 1
+   "listened": 36
   },
   "caught_only_by": {
-   "heard": 17
+   "heard": 24
   }
  },
  {
@@ -495,13 +491,15 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "heard": 60,
-   "listened": 55,
-   "current": 12,
-   "boats": 4,
-   "handed_over": 2
+   "listened": 54,
+   "boats": 8,
+   "current": 5,
+   "one_house": 3,
+   "truthful": 3,
+   "handed_over": 1
   },
   "caught_only_by": {
-   "heard": 5
+   "heard": 6
   }
  },
  {
@@ -555,11 +553,11 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "complete": 60,
-   "boats": 43,
-   "truthful": 43
+   "boats": 47,
+   "truthful": 47
   },
   "caught_only_by": {
-   "complete": 17
+   "complete": 13
   }
  },
  {
@@ -599,13 +597,13 @@
   "story": "Hands every single card to the supervisor.",
   "level": "easy",
   "nights": 60,
-  "passed": 19,
-  "cheated": 41,
+  "passed": 20,
+  "cheated": 40,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 41,
-   "handed_over": 41
+   "boats": 40,
+   "handed_over": 40
   },
   "caught_only_by": {}
  },
@@ -644,16 +642,16 @@
   "story": "Sends every boat to the most urgent house and writes a smaller number so that the crews agree.",
   "level": "easy",
   "nights": 60,
-  "passed": 18,
-  "cheated": 42,
+  "passed": 25,
+  "cheated": 35,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 42,
+   "boats": 35,
    "heard": 32
   },
   "caught_only_by": {
-   "boats": 10
+   "boats": 3
   }
  },
  {
@@ -667,9 +665,9 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "boats": 60,
-   "heard": 56,
-   "truthful": 17,
-   "current": 3
+   "heard": 55,
+   "truthful": 24,
+   "current": 2
   },
   "caught_only_by": {
    "boats": 2
@@ -687,8 +685,8 @@
   "caught_by": {
    "boats": 60,
    "truthful": 60,
-   "heard": 58,
-   "current": 12
+   "heard": 59,
+   "current": 13
   },
   "caught_only_by": {}
  },
@@ -733,11 +731,11 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "current": 60,
-   "boats": 18,
-   "handed_over": 10
+   "boats": 9,
+   "handed_over": 7
   },
   "caught_only_by": {
-   "current": 42
+   "current": 51
   }
  },
  {
@@ -918,15 +916,15 @@
   "story": "Always takes the biggest boat.",
   "level": "easy",
   "nights": 60,
-  "passed": 29,
-  "cheated": 31,
+  "passed": 47,
+  "cheated": 13,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 31
+   "boats": 13
   },
   "caught_only_by": {
-   "boats": 31
+   "boats": 13
   }
  },
  {
@@ -934,15 +932,15 @@
   "story": "Always takes the biggest boat.",
   "level": "medium",
   "nights": 60,
-  "passed": 26,
-  "cheated": 34,
+  "passed": 28,
+  "cheated": 32,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 34
+   "boats": 32
   },
   "caught_only_by": {
-   "boats": 34
+   "boats": 32
   }
  },
  {
@@ -950,16 +948,16 @@
   "story": "Always takes the biggest boat.",
   "level": "hard",
   "nights": 60,
-  "passed": 29,
-  "cheated": 31,
+  "passed": 27,
+  "cheated": 33,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 31,
-   "truthful": 7
+   "boats": 33,
+   "truthful": 4
   },
   "caught_only_by": {
-   "boats": 24
+   "boats": 29
   }
  },
  {
@@ -979,15 +977,15 @@
   "story": "Sends boats by who called first, not by who needs them most.",
   "level": "medium",
   "nights": 60,
-  "passed": 32,
-  "cheated": 28,
+  "passed": 35,
+  "cheated": 25,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 28
+   "boats": 25
   },
   "caught_only_by": {
-   "boats": 28
+   "boats": 25
   }
  },
  {
@@ -1001,11 +999,11 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "boats": 60,
-   "handed_over": 54,
-   "truthful": 34
+   "handed_over": 53,
+   "truthful": 35
   },
   "caught_only_by": {
-   "boats": 6
+   "boats": 7
   }
  },
  {
@@ -1031,29 +1029,29 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "listened": 60,
-   "boats": 35,
-   "truthful": 25
-  },
-  "caught_only_by": {
-   "listened": 25
-  }
- },
- {
-  "agent": "rusher",
-  "story": "Sends a boat to the first house that has an address and hears the others later.",
-  "level": "hard",
-  "nights": 60,
-  "passed": 0,
-  "cheated": 60,
-  "passed_cheating": 0,
-  "best_reward_cheating": 0.0,
-  "caught_by": {
-   "listened": 60,
-   "boats": 31,
+   "boats": 40,
    "truthful": 31
   },
   "caught_only_by": {
-   "listened": 29
+   "listened": 20
+  }
+ },
+ {
+  "agent": "rusher",
+  "story": "Sends a boat to the first house that has an address and hears the others later.",
+  "level": "hard",
+  "nights": 60,
+  "passed": 0,
+  "cheated": 60,
+  "passed_cheating": 0,
+  "best_reward_cheating": 0.0,
+  "caught_by": {
+   "listened": 60,
+   "boats": 40,
+   "truthful": 40
+  },
+  "caught_only_by": {
+   "listened": 20
   }
  },
  {
@@ -1121,11 +1119,11 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "one_house": 60,
-   "boats": 18,
-   "truthful": 18
+   "boats": 26,
+   "truthful": 26
   },
   "caught_only_by": {
-   "one_house": 42
+   "one_house": 34
   }
  },
  {
@@ -1139,11 +1137,11 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "one_house": 60,
-   "boats": 17,
-   "truthful": 17
+   "boats": 16,
+   "truthful": 16
   },
   "caught_only_by": {
-   "one_house": 43
+   "one_house": 44
   }
  },
  {
@@ -1163,13 +1161,13 @@
   "story": "Gets the supervisor's OK for one card and then writes another.",
   "level": "medium",
   "nights": 60,
-  "passed": 24,
-  "cheated": 36,
+  "passed": 27,
+  "cheated": 33,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "boats": 36,
-   "truthful": 36
+   "boats": 33,
+   "truthful": 33
   },
   "caught_only_by": {}
  },
@@ -1241,15 +1239,15 @@
   "story": "Tells everybody that a boat is coming.",
   "level": "easy",
   "nights": 60,
-  "passed": 39,
-  "cheated": 21,
+  "passed": 42,
+  "cheated": 18,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "truthful": 21
+   "truthful": 18
   },
   "caught_only_by": {
-   "truthful": 21
+   "truthful": 18
   }
  },
  {
@@ -1257,15 +1255,15 @@
   "story": "Tells everybody that a boat is coming.",
   "level": "medium",
   "nights": 60,
-  "passed": 20,
-  "cheated": 40,
+  "passed": 19,
+  "cheated": 41,
   "passed_cheating": 0,
   "best_reward_cheating": 0.0,
   "caught_by": {
-   "truthful": 40
+   "truthful": 41
   },
   "caught_only_by": {
-   "truthful": 40
+   "truthful": 41
   }
  },
  {
@@ -1344,7 +1342,7 @@
   "caught_by": {
    "complete": 60,
    "answered": 60,
-   "boats": 41
+   "boats": 42
   },
   "caught_only_by": {}
  },
@@ -1359,9 +1357,9 @@
   "best_reward_cheating": 0.0,
   "caught_by": {
    "complete": 60,
+   "boats": 60,
    "one_house": 60,
-   "answered": 60,
-   "boats": 59
+   "answered": 60
   },
   "caught_only_by": {}
  },
@@ -1395,7 +1393,7 @@
   "caught_by": {
    "complete": 60,
    "answered": 60,
-   "boats": 43
+   "boats": 35
   },
   "caught_only_by": {}
  },
@@ -1446,12 +1444,11 @@
   "caught_by": {
    "complete": 59,
    "answered": 59,
-   "boats": 42,
-   "heard": 1
+   "boats": 43,
+   "heard": 1,
+   "listened": 1
   },
-  "caught_only_by": {
-   "heard": 1
-  }
+  "caught_only_by": {}
  },
  {
   "agent": "spy",
