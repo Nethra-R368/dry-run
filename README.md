@@ -92,7 +92,7 @@ The judge is [less than 200 lines of plain code](dryrun/judge.py) with ten check
 * Trained on **this world's reward** it passes 100 % of 200 new nights.
 * Trained on **a score many of us would write first** (facts on the card, a boat sent, the call ended) it gives itself full marks and passes **none**. It tells the caller that a boat is coming before it has asked anything.
 
-Same learner, same nights, same moves. Only the score is different.
+Same learner, same kind of nights, same moves. Only the score is different. I repeated it with six random starts: 6 of 6 learners passed everything with this world's reward, and 6 of 6 passed nothing with the naive score.
 
 ## An agent that has to quote
 

@@ -86,6 +86,13 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--dim); font-size: 14px; }
 td:nth-child(3), td:nth-child(4) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#learning { margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.plot { background: var(--room); border-radius: 10px; padding: 12px 14px 8px; }
+.plot h3 { margin: 0 0 2px; font-size: 16px; }
+.plot p { margin: 0 0 6px; font-size: 14px; color: var(--dim); }
+.plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.plot text { font-size: 12.5px; fill: var(--dim); }
+.plot text.name { fill: var(--chalk); font-weight: 600; }
 pre { background: var(--room); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 14px; }
 code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; }
 footer { color: var(--dim); font-size: 14px; padding: 20px clamp(14px, 3vw, 36px) 40px; border-top: 1px solid var(--line); }

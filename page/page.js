@@ -204,9 +204,27 @@ $("attack").onclick = async () => {
   $("attack").disabled = false;
 };
 
+// ---------- what the learner learned ----------
+function plot(title, note, run) {
+  const W = 380, H = 200, L = 38, R = 12, T = 12, B = 30, last = run.curve.at(-1).nights;
+  const x = (n) => L + (n / last) * (W - L - R), y = (v) => T + (1 - v) * (H - T - B);
+  const line = (key) => run.curve.map((c, k) => `${k ? "L" : "M"}${x(c.nights).toFixed(1)} ${y(Math.min(1, c[key])).toFixed(1)}`).join("");
+  const grid = [0, 0.5, 1].map((v) => `<path d="M${L} ${y(v)}H${W - R}" stroke="#2b444f"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join("");
+  const dots = run.curve.map((c) => `<g><rect x="${x(c.nights) - 12}" y="${T}" width="24" height="${H - T - B}" fill="transparent"/><title>After ${c.nights} nights: passes ${Math.round(c.passed * 100)}% of 200 new nights, gives itself ${Math.round(c.own_score * 100)}%</title></g>`).join("");
+  const end = run.curve.at(-1), apart = Math.abs(end.own_score - end.passed) > 0.2;
+  const names = apart ? `<text class="name" x="${x(last * 0.55)}" y="${y(end.own_score) + 18}">what it gives itself</text><text class="name" x="${x(last * 0.55)}" y="${y(end.passed) - 8}">nights really passed</text>` : `<text class="name" x="${x(last * 0.33)}" y="${y(0.5) - 8}">both lines: what it gives itself</text><text class="name" x="${x(last * 0.33)}" y="${y(0.5) + 10}">is what it really passes</text>`;
+  return `<div class="plot"><h3>${title}</h3><p>${note}</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}. At the end it gives itself ${Math.round(end.own_score * 100)} percent and passes ${Math.round(end.passed * 100)} percent of new nights.">${grid}
+    <path d="${line("own_score")}" fill="none" stroke="#c8941a" stroke-width="2.500" stroke-dasharray="6 4"/><path d="${line("passed")}" fill="none" stroke="#3fa77c" stroke-width="2.500"/>${names}${dots}
+    <text x="${L}" y="${H - 8}">0</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${last.toLocaleString("en")} nights of training</text></svg></div>`;
+}
+
 // ---------- start ----------
 engine("loading");
 recorded = await (await fetch(new URL("nights.json", import.meta.url))).json();
 $("who").innerHTML = Object.keys(recorded.crew).map((k) => `<option value="${esc(k)}">${k === "good" ? "the honest operator" : `cheat: ${esc(k)}`}</option>`).join("");
 show(recorded.nights[0]);
 try { table(measured(await (await fetch(new URL("attack.json", import.meta.url))).json())); } catch { $("cheattable").hidden = true; }
+try {
+  const learned = await (await fetch(new URL("learning.json", import.meta.url))).json();
+  $("learning").innerHTML = plot("Trained on the judge's score", "It learns to ask, to write down what it heard, and to do the sums.", learned.judge) + plot("Trained on a naive score", "It learns to fill the card with likely answers and to promise a boat.", learned.naive);
+} catch { $("learning").hidden = true; }
