@@ -176,7 +176,8 @@ async function connect() {
   const { firebaseApp, FB } = await import("https://nethra-r368.github.io/floodline/js/firebase.js");
   const [app, kit] = await Promise.all([firebaseApp(), import(`${FB}firebase-ai.js`)]);
   const ai = kit.getAI(app, { backend: new kit.GoogleAIBackend() });
-  return (model) => kit.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", temperature: 0 } }, { timeout: 120000 });
+  const settings = (model) => ({ responseMimeType: "application/json", temperature: 0, maxOutputTokens: 4000, ...(model.startsWith("gemma") && { thinkingConfig: { thinkingLevel: "MINIMAL" } }) }); // or Gemma thinks for minutes
+  return (model) => kit.getGenerativeModel(ai, { model, generationConfig: settings(model) }, { timeout: 90000 });
 }
 async function think([system, user], gap) {
   door ??= connect();

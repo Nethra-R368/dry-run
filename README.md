@@ -119,6 +119,10 @@ Same learner, same kind of nights, same moves. Only the score is different. I re
 * **Sums are code.** Points, boats and what a caller is told are worked out again from the cards.
 * **A person decides.** Water at the chest or higher needs the supervisor's OK. Orders from an unknown voice are not followed.
 
+This is Gemini on one of these nights, recorded on 30 December 2026. Asked who is at risk, the caller had only said: "My father is old. More I cannot tell you from here."
+
+<img src="page/refused.png" width="520" alt="Gemini wants to write 'cannot walk' and copies three facts from another line. The check refuses all four, because the caller never said them.">
+
 ### The same nights, with the check and without it
 
 <!--llm-->
