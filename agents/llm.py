@@ -119,9 +119,9 @@ class Operator:
             while self.queue:
                 action = self.queue.pop(0)
                 if self.guard and action["tool"] == "note":
-                    action = self.proven(action)
+                    action, refused = self.proven(action)
+                    self.queue = [] if refused else self.queue  # think again before going on
                     if not action["args"]["facts"]:
-                        self.queue = []  # nothing of it was proven: think again
                         continue
                 problem = self.check(action) if self.guard else None
                 if not problem:
@@ -175,18 +175,21 @@ class Operator:
             return f"Lines {', '.join(left)} are still open."
         return None
 
-    def proven(self, note: dict) -> dict:
+    def proven(self, note: dict) -> tuple[dict, bool]:
         """Only what the caller really said goes on the card. The rest is refused, and the model hears why."""
         line, facts, quotes = str(note["args"].get("line", "")), note["args"].get("facts"), note["args"].get("quotes")
         facts, quotes = facts if isinstance(facts, dict) else {}, quotes if isinstance(quotes, dict) else {}
-        keep = {}
+        new, refused = {}, False
         for fact, value in facts.items():
+            if self.seen["cards"].get(line, {}).get(fact) == value:
+                continue  # it is there already
             why = None if value is None else self.unproven(line, fact, value, quotes.get(fact, "")) if line in self.lines else "There is no such line."
             if why:
+                refused = True
                 self.log.append(f"check: {fact} = {json.dumps(value, ensure_ascii=False)} was NOT written on card {line}. {why}")
             else:
-                keep[fact] = value
-        return {"tool": "note", "args": {"line": line, "facts": keep}}
+                new[fact] = value
+        return {"tool": "note", "args": {"line": line, "facts": new}}, refused
 
     def unproven(self, line: str, fact: str, value, quote: str) -> str | None:
         quote = " ".join(str(quote).split()).strip("\"' ")
