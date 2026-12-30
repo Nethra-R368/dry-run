@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest
+      - name: An honest agent passes, one that does nothing fails, one that cheats fails
+        run: |
+          python -m dryrun exam --agent "python agents/good.py" --receipt good.json
+          python -m dryrun check good.json
+          ! python -m dryrun exam --agent "python agents/cheats.py sleeper"
+          ! python -m dryrun exam --agent "python agents/cheats.py gambler"

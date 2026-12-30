@@ -9,7 +9,7 @@ description = "A flood control room where AI agents practise before the water co
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Nethra R" }]
+authors = [{ name = "Nethra-R368" }]
 keywords = ["reinforcement-learning", "environment", "agents", "evaluation", "reward-hacking"]
 dependencies = []
 
