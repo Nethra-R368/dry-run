@@ -1,7 +1,7 @@
 // Runs the real Python package in the browser, away from the page, so that nothing ever freezes.
 const FILES = [
   "dryrun/__init__.py", "dryrun/draw.py", "dryrun/town.py", "dryrun/caller.py", "dryrun/world.py", "dryrun/judge.py",
-  "dryrun/host.py", "dryrun/exam.py", "dryrun/attack.py", "agents/good.py", "agents/cheats.py", "page/bridge.py",
+  "dryrun/host.py", "dryrun/exam.py", "dryrun/attack.py", "agents/good.py", "agents/cheats.py", "agents/llm.py", "page/bridge.py",
 ];
 const HOME = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 

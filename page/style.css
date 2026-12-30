@@ -72,6 +72,7 @@ button.main { background: var(--lamp); color: #221a05; border-color: var(--lamp)
 #log li:last-child { color: var(--chalk); }
 #log em { font-style: normal; color: var(--lamp); }
 #log small { display: block; color: var(--dim); font-size: 13px; }
+#log small.stop { color: var(--badsoft); }
 #judge ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
 .stamp { display: inline-block; border: 3px solid; border-radius: 8px; padding: 2px 14px; font-weight: 800; font-size: 26px; rotate: -3deg; letter-spacing: .02em; }
 .stamp.yes { color: #6fe0a3; } .stamp.no { color: var(--badsoft); }

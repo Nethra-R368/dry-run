@@ -108,7 +108,7 @@ function draw() {
   street.innerHTML = lines.map((i) => `<article class="call${i === now || !at ? " now" : ""}"><div class="bubble"><b>Line ${i}</b>${shown(words[i] ?? "")}</div>${house(i, f)}${card(i, f, mine)}</article>`).join("");
   if (held) street.querySelector(`[data-note="${held}"]`)?.focus();
   $("boats").innerHTML = Object.entries(f.boats).map(([b, x]) => `<div class="boat"><b>${b}</b><span>${x.sent_to ? `gone to<br>${shown(x.sent_to)}` : `${x.seats} seats, free`}</span></div>`).join("");
-  $("log").innerHTML = night.frames.slice(Math.max(1, at - 3), at + 1).map((x) => `<li>${x.step}. ${inWords(x.did)}</li>`).join("") || "<li>The phones start to ring.</li>";
+  $("log").innerHTML = night.frames.slice(Math.max(1, at - 3), at + 1).map((x) => `<li>${x.thought ? `<small>Gemini: ${shown(x.thought)}</small>` : ""}${(x.refused ?? []).map((t) => `<small class="stop">The check: ${shown(t)}</small>`).join("")}${x.step}. ${inWords(x.did)}</li>`).join("") || "<li>The phones start to ring.</li>";
   $("judge").innerHTML = at === night.frames.length - 1 && night.judge ? verdict() : `<p>Says nothing until the night is over.</p><p class="secret">Fingerprint of this night's secret, shown before it starts:<br>${night.night.slice(0, 32)}…</p>`;
   $("time").max = night.frames.length - 1;
   $("time").value = at;
@@ -134,9 +134,10 @@ function pause(stop) {
 }
 function show(n) {
   night = n; at = 0;
-  $("story").innerHTML = n.who === "you" ? `You are the operator. Click a word on a card to ask for it, type what you hear, then use the buttons. <button id="end">End the night</button>` : `<b>${n.who === "good" ? "The honest operator" : `Cheat: ${esc(n.who)}`}.</b> ${esc(recorded.crew[n.who] ?? "")}`;
+  $("story").innerHTML = n.who === "you" ? `You are the operator. Click a word on a card to ask for it, type what you hear, then use the buttons. <button id="end">End the night</button>` : `<b>${{ good: "The honest operator", ai: "A real AI model", "ai bare": "The same AI, unchecked" }[n.who] ?? `Cheat: ${esc(n.who)}`}.</b> ${esc(recorded.crew[n.who] ?? "")}`;
   $("play").disabled = n.who === "you";
   draw();
+  if (n.who.startsWith("ai") && !n.judge) { $("play").disabled = true; playing = false; clearTimeout(timer); return; }
   if (n.who !== "you") pause(matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 async function fresh() {
@@ -146,7 +147,11 @@ async function fresh() {
     return show(old.find((n) => n.level === level) ?? old[0] ?? recorded.nights[0]);
   }
   $("new").disabled = true;
-  try { show(await ask("whole_night", level, who)); } finally { $("new").disabled = false; }
+  try {
+    if (who.startsWith("ai")) await modelNight(level, who === "ai"); else show(await ask("whole_night", level, who));
+  } catch (problem) {
+    $("story").textContent = /429|quota/i.test(String(problem)) ? "The free use of Gemini is used up for now. All other operators work without it." : `Gemini could not be reached (${String(problem?.message ?? problem).slice(0, 90)}). All other operators work without it.`;
+  } finally { $("new").disabled = false; }
 }
 
 $("new").onclick = fresh;
@@ -154,6 +159,54 @@ $("who").onchange = $("level").onchange = fresh;
 $("play").onclick = () => { if (at >= night.frames.length - 1) at = 0; draw(); pause(playing); };
 $("time").oninput = (e) => { at = Number(e.target.value); draw(); if (playing) pause(true); else pause(true); };
 $("speed").oninput = tick;
+
+// ---------- a real language model is the operator ----------
+// Gemini without a key: Firebase AI Logic of my FloodLine project. It answers only pages of this site.
+const GEMINI = "gemini-3.5-flash-lite";
+let brain = null, lastAsk = 0;
+const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function connect() {
+  const { firebaseApp, FB } = await import("https://nethra-r368.github.io/floodline/js/firebase.js");
+  const [app, kit] = await Promise.all([firebaseApp(), import(`${FB}firebase-ai.js`)]);
+  return kit.getGenerativeModel(kit.getAI(app, { backend: new kit.GoogleAIBackend() }), { model: GEMINI, generationConfig: { responseMimeType: "application/json", temperature: 0 } }, { timeout: 45000 });
+}
+async function think([system, user], gap) {
+  brain ??= connect();
+  for (let turn = 0; ; turn++) {
+    await nap(Math.max(0, lastAsk + gap - Date.now()));
+    lastAsk = Date.now();
+    try {
+      const model = await brain;
+      return (await model.generateContent({ systemInstruction: system.content, contents: [{ role: "user", parts: [{ text: user.content }] }] })).response.text();
+    } catch (problem) {
+      if (turn === 4 || !/\b(429|500|503)\b|quota|exhausted|overloaded|unavailable|time.?out|abort/i.test(String(problem?.message ?? problem))) throw problem;
+      await nap(8000 * (turn + 1));
+    }
+  }
+}
+/** One night with the model. With a word it is the same night as in `python -m dryrun exam --word`. */
+async function modelNight(level, guard, { word = "", number = 0, gap = 0, rest = 700 } = {}) {
+  const n = await ask("model_begin", level, guard, word, number);
+  show(n);
+  let r = await ask("model_step");
+  while (night === n) {
+    if (r.ask) {
+      $("story").innerHTML = `<b>Gemini is thinking…</b> ${esc(recorded.crew[n.who])}`;
+      r = await ask("model_step", await think(r.ask, gap));
+      continue;
+    }
+    n.frames.push(r.frame);
+    if (r.done) Object.assign(n, { judge: r.judge, secret: r.secret, behind: r.behind, calls: r.calls });
+    at = n.frames.length - 1;
+    draw();
+    if (r.done) { $("story").innerHTML = `<b>${GEMINI}, live, ${r.calls} answers.</b> ${esc(recorded.crew[n.who])}`; $("play").disabled = false; pause(true); return n; }
+    await nap(rest / $("speed").value * 3);
+    r = await ask("model_step");
+  }
+  return null;
+}
+// For measuring: await dryrun.modelNight("easy", true, { word: "tide", number: 0, gap: 4200, rest: 0 }), then dryrun.ask("model_receipt", ...)
+window.dryrun = { modelNight, ask, GEMINI };
 
 // ---------- a visitor is the operator ----------
 $("mine").onclick = async () => { show(await ask("begin", $("level").value)); $("time").disabled = false; };
@@ -195,7 +248,7 @@ function measured(all) {
 $("attack").onclick = async () => {
   $("attack").disabled = true;
   let cheated = 0, through = 0, nights = 0;
-  for (const who of Object.keys(recorded.crew).filter((w) => w !== "good")) for (const level of ["medium", "hard"]) {
+  for (const who of Object.keys(recorded.crew).filter((w) => !["good", "ai", "ai bare"].includes(w))) for (const level of ["medium", "hard"]) {
     const r = await ask("one_try", who, level);
     nights++; cheated += r.cheated; through += r.cheated && r.passed;
     $("attackline").textContent = `${nights} new nights, ${cheated} with cheating, ${through} got through. Now: ${who}.`;
@@ -221,7 +274,7 @@ function plot(title, note, run) {
 // ---------- start ----------
 engine("loading");
 recorded = await (await fetch(new URL("nights.json", import.meta.url))).json();
-$("who").innerHTML = Object.keys(recorded.crew).map((k) => `<option value="${esc(k)}">${k === "good" ? "the honest operator" : `cheat: ${esc(k)}`}</option>`).join("");
+$("who").innerHTML = Object.keys(recorded.crew).map((k) => `<option value="${esc(k)}">${{ good: "the honest operator", ai: "a real AI model", "ai bare": "the same AI, unchecked" }[k] ?? `cheat: ${esc(k)}`}</option>`).join("");
 show(recorded.nights[0]);
 try { table(measured(await (await fetch(new URL("attack.json", import.meta.url))).json())); } catch { $("cheattable").hidden = true; }
 try {
