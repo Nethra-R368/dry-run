@@ -4,17 +4,25 @@ permissions:
   contents: read
 jobs:
   tests:
-    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.10", "3.13"]
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.13", kit: true}
+          - {os: macos-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.13"}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - run: pip install agent-learning-kit
-        if: matrix.python != '3.10'
+        if: matrix.kit
       - run: python -m unittest
       - name: An honest agent passes, one that does nothing fails, one that cheats fails
         run: |
