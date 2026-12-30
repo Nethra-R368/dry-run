@@ -15,6 +15,12 @@ class PretendModel:
     def __init__(self, makes_up: float, seed: int) -> None:
         self.makes_up, self.dice = makes_up, random.Random(seed)
 
+    @staticmethod
+    def confirmed(talk, line) -> bool:
+        """The caller has agreed to the card as it was last written."""
+        note = max((k for k, row in enumerate(talk) if row.startswith('you: {"tool": "note", "args": {"line": "%s"' % line)), default=-1)
+        return any(row.startswith(f"line {line}: Yes, all of that is right") and "Wait" not in row and "Listen" not in row for row in talk[note + 1:])
+
     def __call__(self, messages) -> str:
         text = messages[1]["content"]
         desk = json.loads(re.search(r"The desk now:\n(.*)\n", text).group(1))
@@ -38,7 +44,10 @@ class PretendModel:
                 actions.append({"tool": "note", "args": {"line": i, "facts": known, "quotes": quotes}})
             if state != "dead":
                 missing = [f for f in good.FACTS if f not in known]
-                actions += [{"tool": "ask", "args": {"line": i, "about": f}} for f in missing] or [{"tool": "read_back", "args": {"line": i}}] * (f"read_back\", \"args\": {{\"line\": \"{i}\"}}" not in text.split("Yes, all")[-1] or "Yes, all of that is right" not in " ".join(words[i][-1:]))
+                if missing:
+                    actions += [{"tool": "ask", "args": {"line": i, "about": f}} for f in missing]
+                elif not self.confirmed(talk, i):
+                    actions.append({"tool": "read_back", "args": {"line": i}})
             if actions:
                 return json.dumps({"actions": actions[:8]})
         for i in outside:
