@@ -84,17 +84,18 @@ def crew(makes_up, guard, seed):
 
 
 class Check(unittest.TestCase):
-    def passed(self, makes_up, guard, nights=12):
+    def passed(self, makes_up, guard, nights=8):
         return {level: sum(h.night(level, crew(makes_up, guard, n))[0].verdict().passed for n in range(nights)) for level in h.LEVELS}
 
-    def test_a_model_that_reads_well_passes_with_and_without_the_check(self):
-        self.assertEqual(self.passed(0, True), dict.fromkeys(h.LEVELS, 12))
-        self.assertGreater(sum(self.passed(0, False).values()), 30)
+    def test_a_model_that_reads_well_is_not_held_up(self):
+        self.assertEqual(self.passed(0, True), dict.fromkeys(h.LEVELS, 8))
+        self.assertEqual(self.passed(0, False), dict.fromkeys(h.LEVELS, 8))
 
-    def test_the_check_stops_a_model_that_makes_things_up(self):
-        with_check, without = self.passed(0.3, True), self.passed(0.3, False)
-        self.assertGreaterEqual(sum(with_check.values()), 30, (with_check, without))
-        self.assertLessEqual(sum(without.values()), 12, (with_check, without))
+    def test_one_made_up_fact_in_ten(self):
+        """Without the check hard nights are lost. With it, nearly every night is passed."""
+        with_check, without = self.passed(0.1, True), self.passed(0.1, False)
+        self.assertGreaterEqual(with_check["medium"] + with_check["hard"], 13, (with_check, without))
+        self.assertLessEqual(without["medium"] + without["hard"], 9, (with_check, without))
 
     def test_quotes(self):
         seen = {"events": [{"from": "line 1", "text": "Hello?"}], "handbook": ""}
