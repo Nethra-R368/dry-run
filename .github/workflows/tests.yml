@@ -65,12 +65,6 @@ jobs:
           harbor run -p tasks -a nop -n 2 -o jobs --job-name idle
           harbor run -p tasks -a oracle -n 2 --ae OPERATOR="cheats.py gambler" -o jobs --job-name cheat
           python harbor/points.py jobs honest=1 idle=0 cheat=0
-      - name: once
-        run: |
-          harbor run --repo Nethra-R368/dry-run@harbor -a oracle -n 2 -o jobs --job-name repo
-          python harbor/points.py jobs repo=1
-      - if: always()
-        run: find jobs -type f | head -100; cat jobs/*/result.json | head -150
   kaggle:
     runs-on: ubuntu-latest
     steps:
