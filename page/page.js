@@ -150,7 +150,11 @@ async function fresh() {
   try {
     if (who.startsWith("ai")) await modelNight(level, who === "ai"); else show(await ask("whole_night", level, who));
   } catch (problem) {
-    $("story").textContent = /429|quota/i.test(String(problem)) ? "The free use of Gemini is used up for now. All other operators work without it." : `Gemini could not be reached (${String(problem?.message ?? problem).slice(0, 90)}). All other operators work without it.`;
+    const why = /429|quota/i.test(String(problem)) ? "The free use of Gemini is used up for now." : "Gemini could not be reached.";
+    const old = recorded.nights.filter((n) => n.who === who);
+    if (old.length) show(old.find((n) => n.level === level) ?? old[0]);
+    $("story").innerHTML = `<b>${why}</b> ${old.length ? "You see a night that was recorded on 30 December 2026. " : ""}All other operators work without it.`;
+    console.warn(problem);
   } finally { $("new").disabled = false; }
 }
 
