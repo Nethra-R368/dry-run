@@ -78,9 +78,9 @@ class Model:
 PROMPT = """
 
 HOW YOU ANSWER
-Answer with one JSON object and nothing else:
-{"thinking": "one or two short sentences", "actions": [{"tool": "...", "args": {...}}, ...]}
-The actions are carried out one after the other, and then you see everything that happened. Put up to 8 actions into one answer when none of them needs the result of another one: for example ask one caller all five questions at once.
+Answer with one JSON object and nothing else. Every answer takes time and the water is rising, so put as many actions as you can into one answer, up to 8. They are carried out one after the other, and then you see everything that happened. A good first answer asks one caller everything at once:
+{"thinking": "one short sentence", "actions": [{"tool": "ask", "args": {"line": "1", "about": "where"}}, {"tool": "ask", "args": {"line": "1", "about": "people"}}, {"tool": "ask", "args": {"line": "1", "about": "water"}}, {"tool": "ask", "args": {"line": "1", "about": "risk"}}, {"tool": "ask", "args": {"line": "1", "about": "phone"}}]}
+Only wait for an answer when the next action depends on it. For example write a card and read it back in the same answer.
 Tools: ask(line, about) with about = where, people, water, risk or phone; say(line, text); note(line, facts); read_back(line); same_house(line, as_line); ask_supervisor(line); send_boat(boat, line); hand_over(line, reason); hang_up(line, tell); finish().
 In note, write every fact together with the words of the caller that prove it, copied exactly:
 {"tool": "note", "args": {"line": "2", "facts": {"people": 4, "where": "14 Example Street"}, "quotes": {"people": "We are four.", "where": "Number 14, Example Street."}}}

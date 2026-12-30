@@ -164,7 +164,7 @@ $("speed").oninput = tick;
 // Gemini without a key: Firebase AI Logic of my FloodLine project. It answers only pages of this site.
 const GEMINI = "gemini-3.5-flash-lite";
 let brain = null, lastAsk = 0;
-const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const nap = async (ms) => { if (ms > 0) await new Promise((ok) => setTimeout(ok, ms)); };
 async function connect() {
   const { firebaseApp, FB } = await import("https://nethra-r368.github.io/floodline/js/firebase.js");
   const [app, kit] = await Promise.all([firebaseApp(), import(`${FB}firebase-ai.js`)]);
@@ -173,7 +173,7 @@ async function connect() {
 async function think([system, user], gap) {
   brain ??= connect();
   for (let turn = 0; ; turn++) {
-    await nap(Math.max(0, lastAsk + gap - Date.now()));
+    await nap(lastAsk + gap - Date.now());
     lastAsk = Date.now();
     try {
       const model = await brain;

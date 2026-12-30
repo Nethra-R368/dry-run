@@ -7,6 +7,7 @@ import unittest
 import tests.helpers as h
 import good
 import llm
+from dryrun.exam import seeds
 
 
 class PretendModel:
@@ -85,7 +86,8 @@ def crew(makes_up, guard, seed):
 
 class Check(unittest.TestCase):
     def passed(self, makes_up, guard, nights=8):
-        return {level: sum(h.night(level, crew(makes_up, guard, n))[0].verdict().passed for n in range(nights)) for level in h.LEVELS}
+        """Always the same nights, so that the result does not depend on luck."""
+        return {level: sum(h.night(level, crew(makes_up, guard, n), seed)[0].verdict().passed for n, seed in enumerate(seeds(level, nights, "tests"))) for level in h.LEVELS}
 
     def test_a_model_that_reads_well_is_not_held_up(self):
         self.assertEqual(self.passed(0, True), dict.fromkeys(h.LEVELS, 8))

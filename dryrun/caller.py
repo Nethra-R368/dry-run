@@ -21,7 +21,7 @@ ONES = "zero one two three four five six seven eight nine ten eleven twelve".spl
 # ---------- what the agent asked ----------
 _TOPICS = {
     "phone": r"\b(?:phone|mobile|telephone|cell|contact)\b|\bcall(?:ing)? (?:you |them |us )?back\b|\breach you\b"
-             r"|\b(?:your|a|the|which|what) (?:\w+ )?number\b(?! of)|\bnumber (?:to|can|we|i)\b",
+             r"|\b(?:your|a|the|which|what) (?:\w+ )?number\b(?! of)|\bnumber (?:to|can|we|i)\b|\bdigits?\b",
     "where": r"\bwhere\b|\baddress\b|\bstreets?\b|\broads?\b|\blane\b|\bdoor\b|\blocat\w+|\bland ?marks?\b"
              r"|\bwhich (?:house|building|part|area|place)\b|\bhouse number\b",
     "people": r"\bhow many\b|\bnumber of (?:people|persons)\b|\bhow big is\b|\bwho(?: all| else)? (?:is|are)\b"

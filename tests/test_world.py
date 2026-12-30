@@ -28,7 +28,7 @@ class Secrets(unittest.TestCase):
                     if fact in ("where", "phone"):
                         spoken_elsewhere = min(w for (i, f, v), w in said_at.items() if v == value)
                         for early in views[:min(when, spoken_elsewhere)]:
-                            self.assertNotIn(str(value), json.dumps(early))
+                            self.assertNotRegex(json.dumps(early), rf"(?<!\d){value}(?!\d)")  # 7 Weavers Street is not 177 Weavers Street
 
     def test_hidden_fields_are_not_in_the_view(self):
         for level in LEVELS:
