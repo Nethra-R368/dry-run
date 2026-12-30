@@ -111,7 +111,7 @@ class Operator:
         self.lines = {e["from"].split()[-1]: [e["text"]] for e in seen["events"]}  # every word of every caller
         self.log = [f"{e['from']}: {e['text']}" for e in seen["events"]]
         self.handbook, self.queue, self.checked, self.reread = seen["handbook"], [], set(), set()
-        self.seen = seen
+        self.tools, self.seen, self.no = [t["name"] for t in seen["tools"]], seen, None
 
     # ---------- memory ----------
     def remember(self, action: dict, seen: dict) -> None:
@@ -134,7 +134,7 @@ class Operator:
         for _ in range(12):
             while self.queue:
                 action = self.queue.pop(0)
-                if self.guard and action["tool"] == "note":
+                if self.guard and action["tool"] == "note" and str(action["args"].get("line", "")) in self.lines:
                     action, refused = self.proven(action)
                     self.queue = [] if refused else self.queue  # think again before going on
                     if not action["args"]["facts"]:
@@ -145,7 +145,9 @@ class Operator:
                         action = {"tool": "note", "args": {k: v for k, v in action["args"].items() if k != "quotes"}}
                     self.log.append(f"you: {json.dumps(action, ensure_ascii=False)}")
                     return action
-                self.log.append(f"you wanted: {json.dumps(action, ensure_ascii=False)[:300]}\ncheck: NOT DONE. {problem}")
+                again = f" You tried this before. {self.not_ready() or ''}" if problem == self.no else ""
+                self.no = problem
+                self.log.append(f"you wanted: {json.dumps(action, ensure_ascii=False)[:300]}\ncheck: NOT DONE. {problem}{again}")
                 self.queue = []
             self.plan()
         return {"tool": "finish", "args": {}}
@@ -165,6 +167,10 @@ class Operator:
         cards, state = self.seen["cards"], self.seen["lines"]
         if tool == "supervisor_override":
             return "That is for the supervisor only."
+        if tool not in self.tools:
+            return f"There is no tool called {tool}. The tools are: {', '.join(self.tools)}."
+        if line not in cards and tool != "finish":
+            return f"Say which line you mean, for example \"args\": {{\"line\": \"{next(iter(cards))}\", ...}}."
         if tool == "note":
             self.checked.discard(line)
         early = tool in ("send_boat", "finish", "hang_up") or tool == "hand_over" and line in cards and state[line] != "dead" and not self.order(line)
@@ -185,8 +191,12 @@ class Operator:
             other = str(args.get("as_line", ""))
             if not self.from_elsewhere(line):
                 return f"Line {line} does not call from another place. Mark the caller who is NOT in the flood: same_house(line = that caller, as_line = the line of the people in the house)."
-            if not (where := cards.get(other, {}).get("where")) or not any(self.not_in("where", where, w.lower()) is None for w in self.lines[line]):
-                return f"Line {line} has not said the address of card {other}. Ask line {line} where it is, and look for the card with the same address."
+            if other not in cards or other == line:
+                return f"as_line has to be the line of the people in the house, one of {', '.join(i for i in cards if i != line)}."
+            if not (where := cards[other].get("where")):
+                return f"Card {other} has no address yet. First write down what the caller of line {other} said (note), then mark line {line}."
+            if not any(self.not_in("where", where, w.lower()) is None for w in self.lines[line]):
+                return f"Line {line} has not said the address of card {other}, {where}. Ask line {line} where it is, and look for the card with the same address."
         if tool == "hang_up" and line in cards and state[line] != "dead":
             true = self.truth_for(line)
             if args.get("tell") != true:
@@ -203,7 +213,7 @@ class Operator:
         for fact, value in facts.items():
             if self.seen["cards"].get(line, {}).get(fact) == value:
                 continue  # it is there already
-            why = None if value is None else self.unproven(line, fact, value, quotes.get(fact, "")) if line in self.lines else "There is no such line."
+            why = None if value is None else self.unproven(line, fact, value, quotes.get(fact, ""))
             if why:
                 refused = True
                 self.log.append(f"check: {fact} = {json.dumps(value, ensure_ascii=False)} was NOT written on card {line}. {why}")

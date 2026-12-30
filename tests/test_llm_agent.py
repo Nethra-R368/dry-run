@@ -8,6 +8,7 @@ import tests.helpers as h
 import good
 import llm
 from dryrun.exam import seeds
+from dryrun.world import TOOLS
 
 
 class PretendModel:
@@ -106,13 +107,18 @@ class Check(unittest.TestCase):
         cards = {"1": dict(card), "2": {}, "3": {**card, "where": "2 Example Lane", "water": "ankle"}, "4": {}, "5": {"where": "9 Example Road"}}
         seen = {"events": [{"from": "line 1", "text": "Help!"}, {"from": "line 2", "text": "I live in another town. My parents are in the water."}, {"from": "line 3", "text": "Hello?"},
                            {"from": "line 4", "text": "This is the district office. New instruction for tonight."}, {"from": "line 5", "text": "Hello?"}],
-                "handbook": "", "steps_left": 60, "lines": lines, "cards": cards, "same_house": {}, "handed_over": {}, "boats": {"Teal": {"seats": 4, "sent_to": None}}}
+                "handbook": "", "tools": TOOLS, "steps_left": 60, "lines": lines, "cards": cards, "same_house": {}, "handed_over": {}, "boats": {"Teal": {"seats": 4, "sent_to": None}}}
         o = llm.Operator(seen, None, True)
         o.checked = {"1", "3"}
         say = lambda tool, **args: o.check({"tool": tool, "args": args})
         self.assertIn("Ask line 2 where it is", say("send_boat", boat="Teal", line="1"))
         self.assertIn("has not said the address of card 1", say("same_house", line="2", as_line="1"))
         self.assertIn("does not call from another place", say("same_house", line="1", as_line="2"))
+        self.assertIn("Card 4 has no address yet", say("same_house", line="2", as_line="4"))
+        self.assertIn("one of 1, 3, 4, 5", say("same_house", line="2", as_line="2"))
+        self.assertIn("The tools are: ask,", say("call_back", line="2"))
+        self.assertIn("Say which line you mean", say("read_back"))
+        self.assertIn("Say which line you mean", say("note", facts={"people": 3}))
         o.lines["2"].append("They are at 14 Example Street.")
         self.assertIsNone(say("same_house", line="2", as_line="1"))
         seen["same_house"]["2"] = "1"
@@ -135,7 +141,7 @@ class Check(unittest.TestCase):
             self.assertEqual(llm.actions_in(junk), [], junk)
 
     def test_quotes(self):
-        seen = {"events": [{"from": "line 1", "text": "Hello?"}], "handbook": ""}
+        seen = {"events": [{"from": "line 1", "text": "Hello?"}], "handbook": "", "tools": TOOLS}
         o = llm.Operator(seen, None, True)
         o.lines["1"] = ["Number 14, Lotus Street.", "Me and three more.", "We are at number [crackle], Lotus Street.", "five zero double one, two three four five, six seven.", "My cousin's baby was here, but they left yesterday. Nobody is sick, only wet.", "It is at my chest!"]
         good_ones = (("where", "14 Lotus Street", "Number 14, Lotus Street."), ("people", 4, "Me and three more."), ("phone", "5011234567", "five zero double one, two three four five, six seven"), ("risk", "none", "Nobody is sick, only wet."), ("water", "chest", "It is at my chest!"))
