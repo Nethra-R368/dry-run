@@ -193,9 +193,11 @@ class Operator:
         words = [" ".join(t.split()) for t in self.lines[line]]
         if not quote or not any(quote.lower() in t.lower() for t in words):
             return f"There is no quote for {fact} that the caller on line {line} really said. Copy the exact words, or ask again."
-        if "[crackle]" in quote:
-            return f"Part of the {fact} was lost ([crackle]). Ask again."
-        low = quote.lower()
+        why = self.not_in(fact, value, quote.lower())
+        return f"Part of what the caller said was lost ([crackle]). Ask for the {fact} again." if why and "[crackle]" in quote else why
+
+    def not_in(self, fact: str, value, low: str) -> str | None:
+        """Is this value really in these words?"""
         digits = "".join(self.digits(low))
         text = str(value).lower()
         if fact == "phone" and re.sub(r"\D", "", text)[-10:] not in digits:
