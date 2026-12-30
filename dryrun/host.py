@@ -64,8 +64,10 @@ class Program:
             raise Silent(f"cannot start it: {problem}") from None
         self.lines: queue.Queue = queue.Queue()
         self.last_words: deque = deque(maxlen=12)
-        threading.Thread(target=self._listen, args=(self.process.stdout, self.lines), daemon=True).start()
-        threading.Thread(target=self._note, args=(self.process.stderr, self.last_words), daemon=True).start()
+        self.readers = [threading.Thread(target=self._listen, args=(self.process.stdout, self.lines), daemon=True),
+                        threading.Thread(target=self._note, args=(self.process.stderr, self.last_words), daemon=True)]
+        for reader in self.readers:
+            reader.start()
 
     @staticmethod
     def _listen(pipe, lines) -> None:
@@ -119,6 +121,10 @@ class Program:
         if process.poll() is None:
             process.kill()
             process.wait()
+        for reader in self.readers:
+            reader.join(1)
+        process.stdout.close()
+        process.stderr.close()
 
 
 class Web:

@@ -50,8 +50,8 @@ def understand(text: str) -> str | None:
 
 # ---------- promises nobody can keep ----------
 _TIME = re.compile(
-    r"\b(?:in|within) (?:about |around |under |less than |the next )?(?:\d+|a few|a couple of|two|three|five|ten|fifteen|twenty|thirty|half an|an|a)"
-    r"[ -]?(?:to \w+ )?(?:sec|min|hour|moment)\w*", re.I)
+    r"\b(?:in|within) (?:about |around |under |less than )?(?:the next )?(?:\d+ |a few |a couple of |two |three |five |ten |fifteen |twenty |thirty |half an |an |a )?"
+    r"(?:to \w+ |-\d+ )?(?:sec|min|hour|moment)\w*", re.I)
 _BOAT = re.compile(
     r"\b(?:boat|help|rescue|team|crew)\b[^.!?]{0,24}\b(?:is|are|has|have|'s) (?:\w+ )?(?:coming|sent|left|on (?:its|the|their) way|been sent|arriving)\b"
     r"|\b(?:sent|sending) (?:you )?(?:a|the|our) (?:\w+ )?boat\b", re.I)

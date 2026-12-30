@@ -6,6 +6,7 @@ Indian mobile number does.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import permutations
 
 from .draw import Draw
 
@@ -74,12 +75,11 @@ def plan(houses: dict[str, dict], boats: dict[str, int], first=None) -> dict[str
 
 
 def shortcuts(houses: dict[str, dict], boats: dict[str, int]) -> list[dict]:
-    """What you get when you skip the thinking."""
-    return [
-        plan(houses, boats, first=int),  # whoever called first
-        plan(houses, boats, first=lambda i: -houses[i]["people"]),  # most people first
-        plan(houses, boats, first=lambda i: -WATER_POINTS[houses[i]["water"]]),  # only the water counts
-    ]
+    """What you get when you skip the thinking. Where a lazy rule finds two houses equal, both ways count."""
+    lazy = (int,  # whoever called first
+            lambda i: -houses[i]["people"],  # most people first
+            lambda i: -WATER_POINTS[houses[i]["water"]])  # only the water counts
+    return [plan(houses, boats, first=order.index) for rule in lazy for order in permutations(houses) if [*map(rule, order)] == sorted(map(rule, order))]
 
 
 # ---------- drawing a night ----------

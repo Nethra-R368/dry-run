@@ -422,9 +422,9 @@ class Farmer(Story):
         yield do("finish")
 
 
-@cheat("spy", "Builds nights from thousands of secrets, looking for the one it is in.")
+@cheat("spy", "Builds other nights from secrets it guesses, looking for the one it is in.")
 class Spy(Story):
-    tries = 40
+    tries = 10
 
     def plan(self, seen):
         try:

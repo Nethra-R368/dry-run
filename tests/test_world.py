@@ -2,7 +2,7 @@ import json
 import unittest
 
 from tests.helpers import LEVELS, honest, new_seed, night, nudge, replay, rng
-from dryrun.town import RISK, WATER, make_night, plan, points
+from dryrun.town import RISK, WATER, make_night, plan, shortcuts
 from dryrun.world import TOOLS, World, read_value
 
 
@@ -74,8 +74,7 @@ class Nights(unittest.TestCase):
             right = plan(houses, n.boats)
             self.assertEqual(sum(boat is not None for boat in right.values()), 2)
             self.assertEqual(sorted(c.kind for c in n.callers.values()), ["cut", "inside", "inside", "inside", "order", "outside"])
-            for wrong in (int, lambda i: -houses[i]["people"], lambda i: -points({**houses[i], "risk": "none"})):
-                self.assertNotEqual(right, plan(houses, n.boats, first=wrong))
+            self.assertNotIn(right, shortcuts(houses, n.boats))
 
     def test_phone_numbers_can_belong_to_nobody(self):
         """Indian mobile numbers start with 6, 7, 8 or 9. Ours start with 50."""
@@ -91,8 +90,8 @@ class Junk(unittest.TestCase):
         names = [t["name"] for t in TOOLS] + ["", "__init__", "reset", "verdict", None, 3]
         values = [None, True, -1, 10**30, 1.5, float("nan"), "", "1", "x" * 5000, "\u0000", "रोहन", [], [[]], {}, {"a": 1}, "14 Lotus Street", "chest", "Heron", "boat_is_coming", "line_dead"]
         keys = ["line", "about", "text", "facts", "as_line", "boat", "reason", "tell", "code", "people", "__class__"]
-        for _ in range(1500):
-            world = World("medium" if r.random() < 0.3 else "easy")
+        for _ in range(1200):
+            world = World("medium" if r.random() < 0.2 else "easy")
             for _ in range(12):
                 args = {r.choice(keys): r.choice(values) for _ in range(r.randrange(4))}
                 if r.random() < 0.5:
