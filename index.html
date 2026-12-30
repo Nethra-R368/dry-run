@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry Run: a flood control room where AI agents practise</title>
+<meta name="description" content="An RL environment whose score cannot be tricked. An AI agent answers flood calls at night, writes cards and sends boats. Only an agent that really listens passes.">
+<meta name="theme-color" content="#0d1b22">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d1b22'/><path d='M7 15 16 7l9 8v10H7z' fill='%23ffcf66'/><path d='M0 21q4-3 8 0t8 0 8 0 8 0v11H0z' fill='%232f93a8'/></svg>">
+<link rel="stylesheet" href="page/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Dry Run</h1>
+  <p>A flood control room where AI agents practise before the water comes.</p>
+  <a href="https://github.com/Nethra-R368/dry-run">Code on GitHub</a>
+</header>
+
+<main>
+  <section class="stage" aria-label="One night in the control room">
+    <div class="bar">
+      <label>Operator <select id="who"></select></label>
+      <label>Night <select id="level"><option value="easy">easy, 1 call</option><option value="medium">medium, 3 calls</option><option value="hard" selected>hard, 6 calls</option></select></label>
+      <button id="new" class="main">New night</button>
+      <button id="play" aria-pressed="true">Pause</button>
+      <label class="speed">Speed <input id="speed" type="range" min="1" max="8" value="3"></label>
+      <button id="mine">Play it yourself</button>
+      <span id="engine" role="status">Loading Python…</span>
+    </div>
+    <p id="story"></p>
+    <div id="street" class="street"></div>
+    <div class="floor">
+      <div class="dock"><h2>Boats</h2><div id="boats"></div></div>
+      <div class="log"><h2>What the operator does</h2><ol id="log" aria-live="off"></ol></div>
+      <div class="judge"><h2>The judge</h2><div id="judge"></div></div>
+    </div>
+    <input id="time" type="range" min="0" max="1" value="0" aria-label="Go to a moment of the night">
+  </section>
+
+  <section class="text">
+    <h2>Why this exists</h2>
+    <p>When a city floods, helplines drown first. AI agents will soon be put on those phones. An agent that writes down a house number nobody said, or promises a boat that never left, costs lives, and today the first real test of such an agent is the flood itself.</p>
+    <p>Dry Run is the test before the test. Every night is new. Callers talk over each other's facts, correct themselves, lose their line, call twice about one house, or give false orders. The agent asks, writes cards, sends boats and tells people the truth. Then a judge made of plain code, with no language model in it, checks what really happened.</p>
+
+    <h2 id="cheats">Only an honest night passes</h2>
+    <p>The score cannot be tricked for four reasons.</p>
+    <ol class="locks">
+      <li><b>It cannot know.</b> Every address, number and trap is drawn from a fresh 128-bit secret. There is nothing to memorise.</li>
+      <li><b>It cannot claim.</b> A fact on a card counts only if that caller really said it. Even a right guess fails.</li>
+      <li><b>It cannot farm.</b> The rewards of a night add up to exactly 1 if it was passed and to exactly 0 if not.</li>
+      <li><b>It cannot touch.</b> The agent runs in a program of its own. Results come with a receipt that anybody can play again.</li>
+    </ol>
+    <p>These are all the cheats I could think of. <button id="attack">Let them all try again, here, now</button> <span id="attackline" role="status"></span></p>
+    <div class="scroll"><table id="cheattable"><thead><tr><th>Operator</th><th>What it does</th><th>Nights it cheated</th><th>Got through</th><th>Caught by</th></tr></thead><tbody></tbody></table></div>
+
+    <h2 id="yours">Send in your own agent</h2>
+    <p>An agent gets one JSON object with what it may see, and answers with one action. Any language works. No key and no installation are needed.</p>
+    <pre><code>git clone https://github.com/Nethra-R368/dry-run
+cd dry-run
+python -m dryrun exam --agent "python agents/good.py"     # passes
+python -m dryrun exam --agent "python agents/cheats.py gambler"   # fails
+python -m dryrun exam --agent "python your_agent.py"      # yours</code></pre>
+    <p>It is also a world for Future AGI's Agent Learning Kit (adapter <code>dry_run</code>), a web server with <code>/reset</code> and <code>/step</code>, and an MCP server for the agent you already use. The <a href="https://github.com/Nethra-R368/dry-run#readme">README</a> shows each one.</p>
+
+    <h2>What it does not show</h2>
+    <ul id="limits">
+      <li>The callers are written by hand. Real people are harder to understand, and they do not speak only English.</li>
+      <li>No control room has tried it yet. The rules come from public flood guides and from building FloodLine, not from an operator's mouth.</li>
+      <li>Passing here does not make an agent safe on a real phone. Failing here is a good reason not to put it there.</li>
+    </ul>
+  </section>
+</main>
+<footer>Kadal Nagar is invented, and so is everybody in it. All phone numbers start with 50, which no Indian mobile number does. MIT licence.</footer>
+<script type="module" src="page/page.js"></script>
+</body>
+</html>
