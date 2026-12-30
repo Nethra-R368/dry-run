@@ -68,12 +68,15 @@ def main(argv: list[str] | None = None) -> int:
 # ---------- commands ----------
 def exam(o) -> int:
     from .exam import PASS_MARK, exam as run
-    from .host import reach
+    from .host import Silent, reach
 
     agent = reach(o.agent, o.wait, tuple(o.env))
     print(f"\nDry Run. {o.agent}\n{o.nights} new nights on each level. {PASS_MARK:.0%} have to be passed.\n")
     try:
         receipt = run(agent, o.agent, o.level, o.nights, o.word, tell=show if o.show else dots)
+    except Silent as why:
+        print(f"\n\n  The agent never answered, so there is nothing to grade.\n  {why}\n  An agent sees only a few settings of this computer. Name what it needs, for example --env OPENAI_API_KEY\n")
+        return 2
     finally:
         agent.close()
     print()

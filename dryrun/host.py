@@ -13,6 +13,7 @@ in another process, so that code in your own Python cannot reach into it.
 """
 from __future__ import annotations
 
+import importlib
 import importlib.util
 import json
 import os
@@ -102,9 +103,9 @@ class Program:
             self.process.wait(2)
         except subprocess.TimeoutExpired:
             pass
-        last = " / ".join(list(self.last_words)[-3:])
+        last = next((w.strip() for w in reversed(self.last_words) if w.strip()), "")
         self.close()
-        return "it stopped" + (f": {last}" if last else "")
+        return "it stopped" + (f". Its last words: {last}" if last else "")
 
     def close(self) -> None:
         process, self.process = self.process, None

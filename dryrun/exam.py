@@ -55,12 +55,17 @@ def _result(world: World, seed: bytes, actions: list[str], silent: str | None) -
     problems = [p for found in verdict.problems.values() for p in found]
     if silent:
         problems.insert(0, f"The agent went silent: {silent}")
-    return {"level": world.level, "night": world.name, "secret": seed.hex(), "passed": verdict.passed, "steps": world.steps,
+    return {"level": world.level, "night": world.name, "secret": seed.hex(), "graded": bool(actions), "passed": verdict.passed, "steps": world.steps,
             "silent": silent, "failed_checks": verdict.failed(), "problems": problems, "actions": actions}
 
 
 def exam(agent, name: str, levels=LEVELS, nights: int = 10, word: str | None = None, tell=None) -> dict:
-    results = [play(level, seed, agent, tell) for level in levels for seed in seeds(level, nights, word)]
+    results = []
+    for level in levels:
+        for seed in seeds(level, nights, word):
+            results.append(play(level, seed, agent, tell))
+            if len(results) == 3 and not any(r["graded"] for r in results):
+                raise Silent(results[0]["silent"])  # it never said a word: that is not a failed exam, it is no exam
     receipt = {"dry_run": "1.0", "agent": name, "made": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "code": code_print(),
                "word": word, "levels": summary(results), "nights": results}
     return {**receipt, "seal": seal(receipt)}
@@ -72,7 +77,7 @@ def summary(results: list[dict]) -> dict:
         rows = [r for r in results if r["level"] == level]
         if rows:
             good = sum(r["passed"] for r in rows)
-            out[level] = {"nights": len(rows), "passed": good, "level_passed": good >= PASS_MARK * len(rows)}
+            out[level] = {"nights": len(rows), "passed": good, "not_graded": sum(not r["graded"] for r in rows), "level_passed": good >= PASS_MARK * len(rows)}
     return out
 
 
@@ -110,7 +115,7 @@ def check(receipt: dict) -> list[str]:
 
             true = play(r["level"], seed, replay)
             again.append(true)
-            for key in ("night", "passed", "steps", "failed_checks", "actions"):
+            for key in ("night", "passed", "steps", "failed_checks", "actions", "graded"):
                 if true[key] != r[key]:
                     say = {"passed": f"it says passed = {r['passed']}, played again it is {true['passed']}", "night": "the secret does not belong to that night",
                            "actions": f"it holds {len(r['actions'])} actions, but the night was over after {len(true['actions'])}"}
