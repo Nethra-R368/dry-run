@@ -22,3 +22,23 @@ jobs:
           python -m dryrun check good.json
           ! python -m dryrun exam --agent "python agents/cheats.py sleeper"
           ! python -m dryrun exam --agent "python agents/cheats.py gambler"
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The web door opens in a container, and a night can be played through it
+        run: |
+          docker build -q -t dry-run .
+          docker run -d -p 8000:8000 --name night dry-run
+          sleep 3
+          python3 - <<'NIGHT'
+          import json, urllib.request
+          def post(path, body):
+              ask = urllib.request.Request("http://localhost:8000" + path, json.dumps(body).encode(), {"content-type": "application/json"})
+              return json.load(urllib.request.urlopen(ask, timeout=20))
+          first = post("/reset", {"level": "easy"})
+          print(json.dumps(first)[:400])
+          last = post("/step", {"session": first["session"], "action": {"tool": "finish", "args": {}}})
+          print(json.dumps(last)[:400])
+          assert last["done"] is True and last["reward"] == 0
+          NIGHT
