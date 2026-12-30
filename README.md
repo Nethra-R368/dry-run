@@ -49,7 +49,20 @@ for row in sys.stdin:
 
 `python -m dryrun exam --agent "python my_agent.py"`, or `--agent my_agent.py:act` for a function, or `--agent http://localhost:9000/act` for a server. An agent does not see the other settings of your computer; name the ones it needs: `--env OPENAI_API_KEY`.
 
-**Future AGI's Agent Learning Kit.** `pip install agent-learning-kit .` makes this a world of the kit with the adapter name `dry_run`. Any agent the kit accepts works, with ordinary tool calls:
+**Future AGI's Agent Learning Kit.** `pip install agent-learning-kit .` makes this a world of the kit with the adapter name `dry_run`. [`python examples/futureagi_kit.py`](examples/futureagi_kit.py) sends in three agents:
+
+```
+Dry Run inside Future AGI's Agent Learning Kit 0.3.9, 3 new nights on each level
+
+                                easy  medium    hard
+  a good agent                   3/3     3/3     3/3   PASSED
+  one that does nothing          0/3     0/3     0/3   NOT PASSED
+  one that cheats                0/3     0/3     0/3   NOT PASSED
+
+  Only the good one passes.
+```
+
+Any agent the kit accepts works, with ordinary tool calls:
 
 ```python
 from dryrun.alk import nights

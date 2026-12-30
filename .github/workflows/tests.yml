@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: pip install agent-learning-kit
+        if: matrix.python != '3.10'
       - run: python -m unittest
       - name: An honest agent passes, one that does nothing fails, one that cheats fails
         run: |
