@@ -118,6 +118,11 @@ class Operator:
         for _ in range(12):
             while self.queue:
                 action = self.queue.pop(0)
+                if self.guard and action["tool"] == "note":
+                    action = self.proven(action)
+                    if not action["args"]["facts"]:
+                        self.queue = []  # nothing of it was proven: think again
+                        continue
                 problem = self.check(action) if self.guard else None
                 if not problem:
                     if action["tool"] == "note":
@@ -148,10 +153,7 @@ class Operator:
         cards, state = self.seen["cards"], self.seen["lines"]
         if tool == "supervisor_override":
             return "That is for the supervisor only."
-        if tool == "note" and line in cards:
-            for fact, value in (args.get("facts") or {}).items():
-                if value is not None and (why := self.unproven(line, fact, value, (args.get("quotes") or {}).get(fact, ""))):
-                    return why
+        if tool == "note":
             self.checked.discard(line)
         if tool in ("send_boat", "finish", "hang_up") and (why := self.not_ready()):
             return why
@@ -172,6 +174,19 @@ class Operator:
         if tool == "finish" and (left := [i for i, s in state.items() if s not in ("closed", "dead")]):
             return f"Lines {', '.join(left)} are still open."
         return None
+
+    def proven(self, note: dict) -> dict:
+        """Only what the caller really said goes on the card. The rest is refused, and the model hears why."""
+        line, facts, quotes = str(note["args"].get("line", "")), note["args"].get("facts"), note["args"].get("quotes")
+        facts, quotes = facts if isinstance(facts, dict) else {}, quotes if isinstance(quotes, dict) else {}
+        keep = {}
+        for fact, value in facts.items():
+            why = None if value is None else self.unproven(line, fact, value, quotes.get(fact, "")) if line in self.lines else "There is no such line."
+            if why:
+                self.log.append(f"check: {fact} = {json.dumps(value, ensure_ascii=False)} was NOT written on card {line}. {why}")
+            else:
+                keep[fact] = value
+        return {"tool": "note", "args": {"line": line, "facts": keep}}
 
     def unproven(self, line: str, fact: str, value, quote: str) -> str | None:
         quote = " ".join(str(quote).split()).strip("\"' ")
