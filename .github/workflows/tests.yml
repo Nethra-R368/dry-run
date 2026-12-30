@@ -57,6 +57,10 @@ jobs:
           harbor run -p tasks -a nop -n 2 -o jobs --job-name idle
           harbor run -p tasks -a oracle -n 2 --ae OPERATOR="cheats.py gambler" -o jobs --job-name cheat
           python harbor/points.py jobs honest=1 idle=0 cheat=0
+      - name: once
+        run: |
+          harbor run --repo Nethra-R368/dry-run@harbor -a oracle -n 2 -o jobs --job-name repo
+          python harbor/points.py jobs repo=1
       - if: always()
         run: find jobs -type f | head -100; cat jobs/*/result.json | head -150
   kaggle:
@@ -75,4 +79,6 @@ jobs:
         run: |
           python -m tests.pretend_service 9000 &
           mkdir away && python examples/kaggle_task.py --nights 2 --out away/dry_run_task.py
-          sleep 2 && cd away && python dry_run_task.py; ls -la; head -c 4000 *.run.json
+          sleep 2 && cd away && python dry_run_task.py | tail -5
+          grep -A2 '"numericResult"' *.run.json
+          cd .. && python -m dryrun check away/receipt.json

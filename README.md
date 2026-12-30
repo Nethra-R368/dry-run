@@ -79,6 +79,16 @@ report = nights(my_agent, level=["easy", "medium", "hard"], nights=5)
 
 **MCP.** Run `claude mcp add dry-run -- python -m dryrun mcp` in this folder: it puts the operator's desk into Claude Code; other MCP clients start the same command.
 
+**Harbor.** The three levels are [Harbor](https://docs.harborframework.com) tasks as well, so any agent that Harbor knows can take the night shift:
+
+```
+harbor run --repo Nethra-R368/dry-run -a claude-code -m anthropic/claude-sonnet-5-6
+```
+
+The control room runs in a container of its own, and the agent reaches only the desk: through MCP or the command `desk`. When the night is over, a third container plays the receipt again and gives 1 point or 0. On every push GitHub sends in three agents: the honest one gets 3 of 3, an idle one 0, a cheat 0. The nights are new on every run. To rank models, `python harbor/build.py --out closed --word "a secret word" --nights 30` writes the same closed nights for everybody. Keep the word to yourself and the agents off the internet: the honest operator's code is public.
+
+**Kaggle.** [`python examples/kaggle_task.py`](examples/kaggle_task.py) packs the exam into one file for [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), which has many models. It is tested with Kaggle's own library and a pretend model; it has not run on Kaggle yet.
+
 **A language model.** `agents/llm.py` works with every service that speaks the OpenAI chat format. See [below](#an-agent-that-cannot-make-things-up).
 
 ## Why the score cannot be tricked

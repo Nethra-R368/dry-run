@@ -28,6 +28,8 @@ TASK = '''# %% [markdown]
 # %%
 import base64
 import io
+import json
+import math
 import sys
 import tempfile
 import zipfile
@@ -61,17 +63,20 @@ class Asked:
             return self.model.prompt(messages[1]["content"])
 
 
-@kbench.task(name="%NAME%", description="How many nights at a flood control room does the model pass as the operator?")
-def dry_run(llm) -> tuple[int, int]:
-    agent, passed = operator.Agent(guard=CHECK), 0
+@kbench.task(name="%NAME%", description="The share of nights in a flood control room that the model passes as the operator.")
+def dry_run(llm) -> tuple[float, float]:
+    """The share of nights passed, and how far off it may be by chance (half of a 95 % Wilson interval)."""
+    agent, nights = operator.Agent(guard=CHECK), []
     agent.model = Asked(llm)
     for level in exam.LEVELS:
         for k, seed in enumerate(exam.seeds(level, NIGHTS, WORD), 1):
-            night = exam.play(level, seed, agent)
-            passed += night["passed"]
+            nights.append(night := exam.play(level, seed, agent))
             why = "; ".join(night["problems"][:3]) or "nothing went wrong"
             kbench.assertions.assert_true(night["passed"], expectation=f"{level} night {k}, {night['steps']} steps: {why}")
-    return passed, NIGHTS * len(exam.LEVELS)
+    with open("receipt.json", "w", encoding="utf-8") as file:  # python -m dryrun check receipt.json plays all of it again
+        json.dump(exam.receipt(llm.name, nights, WORD), file, indent=1)
+    n, share = len(nights), sum(night["passed"] for night in nights) / len(nights)
+    return share, 1.96 / (1 + 1.96**2 / n) * math.sqrt(share * (1 - share) / n + 1.96**2 / (4 * n * n))
 
 
 # %%
